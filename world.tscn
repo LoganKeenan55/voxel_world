@@ -1,0 +1,16 @@
+[gd_scene load_steps=3 format=3 uid="uid://ovltdh2bpyco"]
+
+[ext_resource type="Script" uid="uid://ccdvn3cd2s1te" path="res://Scripts/World.cs" id="1_fj7yv"]
+[ext_resource type="Script" uid="uid://butvixqpxqaq4" path="res://Scripts/Voxels.cs" id="2_tlwt5"]
+
+[node name="World" type="Node3D" node_paths=PackedStringArray("Voxels")]
+script = ExtResource("1_fj7yv")
+Voxels = NodePath("Voxels")
+worldSize = 16
+noiseSeed = 5
+noiseFrequency = 0.08
+
+[node name="Voxels" type="Node" parent="."]
+script = ExtResource("2_tlwt5")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
