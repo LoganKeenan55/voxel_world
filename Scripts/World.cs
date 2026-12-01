@@ -16,6 +16,8 @@ public partial class World : Node3D{
     [Export]
     private int worldSize;
     [Export]
+    private float voxelSize;
+    [Export]
     private int noiseSeed;
     [Export]
     private float noiseFrequency;
@@ -26,13 +28,15 @@ public partial class World : Node3D{
         terrain.generate();
     }
 
+    //samples noise and sets voxels
     public void generateWorld(){
-        terrain.setWorldSize(worldSize);
-        for(int x = 0; x < worldSize; x++){
-            for(int y = 0; y < worldSize; y++){
-                for(int z = 0; z < worldSize; z++){
+        int resolution = (int)(worldSize / voxelSize) + 1;
+        terrain.setWorldSize(resolution, voxelSize);
+        for(int x = 0; x < resolution; x++){
+            for(int y = 0; y < resolution; y++){
+                for(int z = 0; z < resolution; z++){
                     //get value from gd.fastNoise map value from 0->1
-                    float value = (noise.GetNoise3D(x,y,z) + 1) / 2;
+                    float value = (noise.GetNoise3D(x * voxelSize,y * voxelSize,z * voxelSize) + 1) / 2;
                     terrain.setVoxel(x,y,z,value);
                 }
             }
@@ -42,6 +46,6 @@ public partial class World : Node3D{
     public void setNoiseParams(){
         noise.Seed = noiseSeed;
         noise.Frequency = noiseFrequency;
-        noise.NoiseType = FastNoiseLite.NoiseTypeEnum.Simplex;
+        noise.NoiseType = FastNoiseLite.NoiseTypeEnum.Value;
     }
 }

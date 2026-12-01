@@ -5,11 +5,11 @@ using System.Collections.Generic;
 public partial class Terrain : Node
 {
 	private int worldSize;
+	private float voxelSize;
 	private int[,,] voxelArr;
 	private const float ISO_LEVEL = 0.5f;
 
 	private List<Vector3> vertices = new List<Vector3>();
-	private List<int> triangles = new List<int>();
 	
 	[Export]
 	private MeshInstance3D terrianMesh;
@@ -306,9 +306,15 @@ public partial class Terrain : Node
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta){
+	public override void _Process(double delta)
+	{
+		if (Input.IsActionJustPressed("ctrl"))
+		{
+			generate();
+		}
 	}
 
+	//build mesh bases off voxels
 	public void generate(){
 		for(int x = 0; x < worldSize - 1; x++){
 			for(int y = 0; y < worldSize - 1; y++){
@@ -321,13 +327,15 @@ public partial class Terrain : Node
 		//create mesh
 		var surfaceTool = new SurfaceTool();
 		surfaceTool.Begin(Mesh.PrimitiveType.Triangles);
-
-		foreach(Vector3 vert in vertices){
-			surfaceTool.AddVertex(vert);
+		//surfaceTool.SetSmoothGroup(uint.MaxValue);
+		for (int i = 0; i < vertices.Count; i += 3){
+			surfaceTool.AddVertex(vertices[i]);
+			surfaceTool.AddVertex(vertices[i + 2]);
+			surfaceTool.AddVertex(vertices[i + 1]);
 		}
 
-		surfaceTool.GenerateNormals();
 		surfaceTool.Index();
+		surfaceTool.GenerateNormals();
 		//SurfaceTool.setMaterial()
 		terrianMesh.Mesh = surfaceTool.Commit();
 	}
@@ -346,8 +354,8 @@ public partial class Terrain : Node
 			Vector3I p1 = POINTS[pointIndices.Y];
 
 			//global pos of the 2 points
-			Vector3 posA = new Vector3(x+p0.X, y+p0.Y, z+p0.Z);
-			Vector3 posB = new Vector3(x+p1.X, y+p1.Y, z+p1.Z);
+			Vector3 posA = new Vector3(x+p0.X, y+p0.Y, z+p0.Z) * voxelSize;
+			Vector3 posB = new Vector3(x+p1.X, y+p1.Y, z+p1.Z) * voxelSize;
 
 			//interp between 2 points
 			float valA = getVoxel(x + p0.X, y + p0.Y, z + p0.Z);
@@ -391,15 +399,16 @@ public partial class Terrain : Node
 	}
 
 	public void setVoxel(int x, int y, int z, float type){
-		voxelArr[x,y,z] = type > 0.5? 1 : 0;
+		voxelArr[x,y,z] = type > 0.6? 1 : 0;
 	}
 
 	public int getVoxel(int x, int y, int z){
 		return voxelArr[x,y,z];
 	}
 
-	public void setWorldSize(int ws){
+	public void setWorldSize(int ws, float vs){
 		worldSize = ws;
+		voxelSize = vs;
 		voxelArr = new int[worldSize,worldSize,worldSize];
 	}
 }

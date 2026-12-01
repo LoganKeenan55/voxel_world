@@ -4,7 +4,7 @@ using System;
 public partial class Camera : Camera3D
 {
 	[Export] public float Sensitivity = 0.2f;
-	[Export] public float MoveSpeed = 80;
+	[Export] public float MoveSpeed = 20;
 
 	private float yaw = 0f;
 	private float pitch = 0f;
@@ -44,10 +44,10 @@ public partial class Camera : Camera3D
 			Position += direction.Normalized() * MoveSpeed * delta;
 
 		if (Input.IsActionJustPressed("shift")) {
-			MoveSpeed = 200f;
+			MoveSpeed = MoveSpeed = 40;
 		}
 		if (Input.IsActionJustReleased("shift")) {
-			MoveSpeed = 80f;
+			MoveSpeed = MoveSpeed = 20;
 		}
 	}
 
