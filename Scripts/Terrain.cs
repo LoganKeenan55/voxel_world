@@ -314,9 +314,12 @@ public partial class Terrain : Node
 		}
 	}
 
-	//build mesh bases off voxels
+	//build entire mesh bases off voxels
+	//call when first creating world
 	public void generateMesh(){
 		var sw = System.Diagnostics.Stopwatch.StartNew();
+
+		vertices.Clear();
 
 		for(int x = 0; x < worldSize - 1; x++){
 			for(int y = 0; y < worldSize - 1; y++){
@@ -329,38 +332,49 @@ public partial class Terrain : Node
 		GD.Print($"marching cubes: {sw.ElapsedMilliseconds} ms, verts: {vertices.Count}");
 		sw.Restart();
 
-		//create mesh
-		var surfaceTool = new SurfaceTool();
-		surfaceTool.Begin(Mesh.PrimitiveType.Triangles);
-		//surfaceTool.SetSmoothGroup(uint.MaxValue);
+		//build arrays
+		int count = vertices.Count;
+		var verts = new Vector3[count];
+		var normals = new Vector3[count];
+
 		for (int i = 0; i < vertices.Count; i += 3){
-			surfaceTool.AddVertex(vertices[i]);
-			surfaceTool.AddVertex(vertices[i + 2]);
-			surfaceTool.AddVertex(vertices[i + 1]);
+			Vector3 v0 = vertices[i];
+			Vector3 v1 = vertices[i+2];
+			Vector3 v2 = vertices[i+1];
+
+			Vector3 n = (v0 - v2).Cross(v0 - v1).Normalized();
+
+			verts[i] = v0;
+			verts[i + 1] = v1;
+			verts[i + 2] = v2;
+
+			normals[i] = n;
+			normals[i + 1] = n;
+			normals[i + 2] = n;
+
 		}
-
-		GD.Print($"AddVertex loop: {sw.ElapsedMilliseconds} ms");
+		GD.Print($"Build arrays: {sw.ElapsedMilliseconds} ms");
 		sw.Restart();
 
-		surfaceTool.Index();
-		
-		GD.Print($"Index: {sw.ElapsedMilliseconds} ms");
-		sw.Restart();
+		var arrays = new Godot.Collections.Array();
+		arrays.Resize((int)Mesh.ArrayType.Max);
+		arrays[(int)Mesh.ArrayType.Vertex] = verts;
+		arrays[(int)Mesh.ArrayType.Normal] = normals;
 
+		var mesh = new ArrayMesh();
+		if (count > 0){
+			mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+		}
+		terrianMesh.Mesh = mesh;
 
-		surfaceTool.GenerateNormals();
-
-		GD.Print($"GenerateNormals: {sw.ElapsedMilliseconds} ms");
-		sw.Restart();
-		//SurfaceTool.setMaterial()
-		terrianMesh.Mesh = surfaceTool.Commit();
-		GD.Print($"Commit: {sw.ElapsedMilliseconds} ms");
+		GD.Print($"AddSurfaceFromArrays: {sw.ElapsedMilliseconds} ms");
 	}
 
 	public void marchingCubes(int x, int y, int z){
-		int[] tri = getTriangulation(x,y,z);
-		foreach(var edgeIndex in tri){
-			if(edgeIndex < 0){
+		int idx = getCubeIndex(x, y, z);
+		for (int i = 0; i < 16; i++){
+			int edgeIndex = TRIANGULATIONS[idx, i];
+			if (edgeIndex < 0){
 				break;
 			}
 			//get edge
@@ -384,9 +398,8 @@ public partial class Terrain : Node
 		}
 	}
 
-	public int[] getTriangulation(int x, int y, int z){
+	public int getCubeIndex(int x, int y, int z){
 		int idx = 0;
-
 		idx |= (getVoxel(x, y, z) < ISO_LEVEL ? 1 : 0) << 0;
 		idx |= (getVoxel(x, y, z + 1) < ISO_LEVEL ? 1 : 0) << 1;
 		idx |= (getVoxel(x + 1, y, z + 1) < ISO_LEVEL ? 1 : 0) << 2;
@@ -395,15 +408,7 @@ public partial class Terrain : Node
 		idx |= (getVoxel(x, y + 1, z + 1) < ISO_LEVEL ? 1 : 0) << 5;
 		idx |= (getVoxel(x + 1, y + 1, z + 1) < ISO_LEVEL ? 1 : 0) << 6;
 		idx |= (getVoxel(x + 1, y + 1, z) < ISO_LEVEL ? 1 : 0) << 7;
-
-		int[] triangulation = new int[16];
-
-		for (int i = 0; i < 16; i++)
-		{
-			triangulation[i] = TRIANGULATIONS[idx, i];
-		}
-
-		return triangulation;
+		return idx;
 	}
 
 	public Vector3 calculateInterpolation(Vector3 a, Vector3 b, float valA, float valB){
