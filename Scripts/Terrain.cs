@@ -310,12 +310,14 @@ public partial class Terrain : Node
 	{
 		if (Input.IsActionJustPressed("ctrl"))
 		{
-			generate();
+			generateMesh();
 		}
 	}
 
 	//build mesh bases off voxels
-	public void generate(){
+	public void generateMesh(){
+		var sw = System.Diagnostics.Stopwatch.StartNew();
+
 		for(int x = 0; x < worldSize - 1; x++){
 			for(int y = 0; y < worldSize - 1; y++){
 				for(int z = 0; z < worldSize - 1; z++){
@@ -323,6 +325,9 @@ public partial class Terrain : Node
 				}
 			}
 		}
+
+		GD.Print($"marching cubes: {sw.ElapsedMilliseconds} ms, verts: {vertices.Count}");
+		sw.Restart();
 
 		//create mesh
 		var surfaceTool = new SurfaceTool();
@@ -334,10 +339,22 @@ public partial class Terrain : Node
 			surfaceTool.AddVertex(vertices[i + 1]);
 		}
 
+		GD.Print($"AddVertex loop: {sw.ElapsedMilliseconds} ms");
+		sw.Restart();
+
 		surfaceTool.Index();
+		
+		GD.Print($"Index: {sw.ElapsedMilliseconds} ms");
+		sw.Restart();
+
+
 		surfaceTool.GenerateNormals();
+
+		GD.Print($"GenerateNormals: {sw.ElapsedMilliseconds} ms");
+		sw.Restart();
 		//SurfaceTool.setMaterial()
 		terrianMesh.Mesh = surfaceTool.Commit();
+		GD.Print($"Commit: {sw.ElapsedMilliseconds} ms");
 	}
 
 	public void marchingCubes(int x, int y, int z){
@@ -411,4 +428,9 @@ public partial class Terrain : Node
 		voxelSize = vs;
 		voxelArr = new int[worldSize,worldSize,worldSize];
 	}
+
+	//update mesh at specific 2x2x2 area
+	public void updateMesh(int x, int y, int z){
+        
+    }
 }

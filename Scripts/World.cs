@@ -25,7 +25,7 @@ public partial class World : Node3D{
     public override void _Ready(){
         setNoiseParams();
         generateWorld();
-        terrain.generate();
+        terrain.generateMesh();
     }
 
     //samples noise and sets voxels
