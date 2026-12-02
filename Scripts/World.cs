@@ -17,6 +17,8 @@ public partial class World : Node3D{
     private int worldSize;
     [Export]
     private float voxelSize;
+    [Export] 
+    private float chunkWorldSize = 8f;
     [Export]
     private int noiseSeed;
     [Export]

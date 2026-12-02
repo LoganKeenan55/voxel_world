@@ -9,6 +9,15 @@ public partial class Terrain : Node
 	private int[,,] voxelArr;
 	private const float ISO_LEVEL = 0.5f;
 
+	
+	private float chunkWorldSize = 8f; //how big chunks are in world units
+	private int cellsPerChunk; //how many voxels fit along one side of chunk
+	private int chunkCount; // chunks per axis
+
+	//chunk lookup table
+	private Dictionary<Vector3I, MeshInstance3D> chunks = new();
+
+	//buffer used to build each chunk, cleared each time
 	private List<Vector3> vertices = new List<Vector3>();
 	
 	[Export]
@@ -297,20 +306,13 @@ public partial class Terrain : Node
 		{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}
 		};
 
-	
-	
-	
-	// Called when the node enters the scene tree for the first time.
-	public override void _Ready(){
-
-	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
 		if (Input.IsActionJustPressed("ctrl"))
 		{
-			generateMesh();
+			updateMesh(1,1,1);
 		}
 	}
 
@@ -321,10 +323,10 @@ public partial class Terrain : Node
 
 		vertices.Clear();
 
-		for(int x = 0; x < worldSize - 1; x++){
-			for(int y = 0; y < worldSize - 1; y++){
-				for(int z = 0; z < worldSize - 1; z++){
-					marchingCubes(x,y,z);
+		for (int cx = 0; cx < chunkCount; cx++){
+			for (int cy = 0; cy < chunkCount; cy++){
+				for (int cz = 0; cz < chunkCount; cz++){
+					buildChunk(new Vector3I(cx, cy, cz));
 				}
 			}
 		}
@@ -355,7 +357,7 @@ public partial class Terrain : Node
 		}
 		GD.Print($"Build arrays: {sw.ElapsedMilliseconds} ms");
 		sw.Restart();
-
+		//surfaceTool.SetSmoothGroup(uint.MaxValue);
 		var arrays = new Godot.Collections.Array();
 		arrays.Resize((int)Mesh.ArrayType.Max);
 		arrays[(int)Mesh.ArrayType.Vertex] = verts;
@@ -432,10 +434,101 @@ public partial class Terrain : Node
 		worldSize = ws;
 		voxelSize = vs;
 		voxelArr = new int[worldSize,worldSize,worldSize];
+
+		cellsPerChunk = Mathf.Max(1, Mathf.RoundToInt(chunkWorldSize / voxelSize));
+		int cells = worldSize - 1;
+		chunkCount = (cells + cellsPerChunk - 1) / cellsPerChunk;
+
+		foreach(var c in chunks.Values){
+			c.QueueFree();
+		}
+		chunks.Clear();
 	}
 
-	//update mesh at specific 2x2x2 area
+	private void buildChunk(Vector3I c){
+		vertices.Clear();
+		int cells = worldSize - 1;
+
+		//build range of cells chunk covers from x0 -> x1
+		int x0 = c.X * cellsPerChunk;
+		int y0 = c.Y * cellsPerChunk; 
+		int z0 = c.Z * cellsPerChunk; 
+		int x1 = Math.Min(x0 + cellsPerChunk, cells);
+		int y1 = Math.Min(y0 + cellsPerChunk, cells);
+		int z1 = Math.Min(z0 + cellsPerChunk, cells);
+
+		for (int x = x0; x < x1; x++)
+			for (int y = y0; y < y1; y++)
+				for (int z = z0; z < z1; z++)
+					marchingCubes(x, y, z);
+
+		var inst = getChunkNode(c);
+
+		int count = vertices.Count;
+		if(count == 0){
+			inst.Mesh = null; //empty chunk
+			return;
+		}
+
+		var verts = new Vector3[count];
+		var normals = new Vector3[count];
+
+		for (int i = 0; i < count; i += 3){
+			Vector3 v0 = vertices[i];
+			Vector3 v1 = vertices[i + 2];
+			Vector3 v2 = vertices[i + 1];
+			Vector3 n = (v0 - v2).Cross(v0 - v1).Normalized();
+			verts[i] = v0;     verts[i + 1] = v1;     verts[i + 2] = v2;
+			normals[i] = n;    normals[i + 1] = n;    normals[i + 2] = n;
+		}
+
+		var arrays = new Godot.Collections.Array();
+		arrays.Resize((int)Mesh.ArrayType.Max);
+		arrays[(int)Mesh.ArrayType.Vertex] = verts;
+		arrays[(int)Mesh.ArrayType.Normal] = normals;
+
+		var mesh = new ArrayMesh();
+		mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
+		inst.Mesh = mesh;
+	}
+
+	private MeshInstance3D getChunkNode(Vector3I c){
+		if (!chunks.TryGetValue(c, out var inst)){
+			inst = new MeshInstance3D();
+			inst.MaterialOverride = terrianMesh.MaterialOverride;
+			terrianMesh.AddChild(inst);
+			chunks[c] = inst;
+		}
+		return inst;
+	}
+
+	//update chunks at specific x,y,z
 	public void updateMesh(int x, int y, int z){
-        
-    }
+		var sw = System.Diagnostics.Stopwatch.StartNew();
+		GD.Print($"updateMesh start: {sw.ElapsedMilliseconds} ms");
+
+		int cells = worldSize -1;
+		var dirty = new HashSet<Vector3I>();
+
+		for(int dx = -1; dx <= 0; dx++){
+			for(int dy = -1; dy <=0; dy++){
+				for (int dz = -1; dz <= 0; dz++){
+					int cx = x + dx;
+					int cy = y + dy;
+					int cz = z + dz;
+					if (cx < 0 || cy < 0 || cz < 0 || cx >= cells || cy >= cells || cz >= cells) 
+						continue;
+					dirty.Add(new Vector3I(cx / cellsPerChunk, cy / cellsPerChunk, cz / cellsPerChunk));
+				}
+			}
+		}
+		foreach(var c in dirty){
+			buildChunk(c);
+		}
+		GD.Print($"updateMesh end: {sw.ElapsedMilliseconds} ms");
+	}
+
+	public void removeVoxelsInRadius(int x, int y, int z, int r){
+		
+	}
 }
