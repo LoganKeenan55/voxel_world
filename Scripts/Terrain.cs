@@ -14,8 +14,9 @@ public partial class Terrain : Node
 	private int cellsPerChunk; //how many voxels fit along one side of chunk
 	private int chunkCount; // chunks per axis
 
-	//chunk lookup table
+	//chunk lookup tables
 	private Dictionary<Vector3I, MeshInstance3D> chunks = new();
+	private Dictionary<Vector3I, CollisionShape3D> chunkCollisions = new();
 
 	//buffer used to build each chunk, cleared each time
 	private List<Vector3> vertices = new List<Vector3>();
@@ -310,21 +311,11 @@ public partial class Terrain : Node
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
-		if (Input.IsActionJustPressed("ctrl")){
-			setVoxelInRadius(30,30,30,25,0);
-		}
-		if (Input.IsActionJustPressed("space")){
-			setVoxelInRadius(30,30,30,25,1);
-		}
 	}
 
 	//build entire mesh bases off voxels
 	//call when first creating world
 	public void generateMesh(){
-		var sw = System.Diagnostics.Stopwatch.StartNew();
-
-		vertices.Clear();
-
 		for (int cx = 0; cx < chunkCount; cx++){
 			for (int cy = 0; cy < chunkCount; cy++){
 				for (int cz = 0; cz < chunkCount; cz++){
@@ -332,46 +323,6 @@ public partial class Terrain : Node
 				}
 			}
 		}
-
-		GD.Print($"marching cubes: {sw.ElapsedMilliseconds} ms, verts: {vertices.Count}");
-		sw.Restart();
-
-		//build arrays
-		int count = vertices.Count;
-		var verts = new Vector3[count];
-		var normals = new Vector3[count];
-
-		for (int i = 0; i < vertices.Count; i += 3){
-			Vector3 v0 = vertices[i];
-			Vector3 v1 = vertices[i+2];
-			Vector3 v2 = vertices[i+1];
-
-			Vector3 n = (v0 - v2).Cross(v0 - v1).Normalized();
-
-			verts[i] = v0;
-			verts[i + 1] = v1;
-			verts[i + 2] = v2;
-
-			normals[i] = n;
-			normals[i + 1] = n;
-			normals[i + 2] = n;
-
-		}
-		GD.Print($"Build arrays: {sw.ElapsedMilliseconds} ms");
-		sw.Restart();
-		//surfaceTool.SetSmoothGroup(uint.MaxValue);
-		var arrays = new Godot.Collections.Array();
-		arrays.Resize((int)Mesh.ArrayType.Max);
-		arrays[(int)Mesh.ArrayType.Vertex] = verts;
-		arrays[(int)Mesh.ArrayType.Normal] = normals;
-
-		var mesh = new ArrayMesh();
-		if (count > 0){
-			mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-		}
-		terrianMesh.Mesh = mesh;
-
-		GD.Print($"AddSurfaceFromArrays: {sw.ElapsedMilliseconds} ms");
 	}
 
 	public void marchingCubes(int x, int y, int z){
@@ -469,6 +420,7 @@ public partial class Terrain : Node
 		int count = vertices.Count;
 		if(count == 0){
 			inst.Mesh = null; //empty chunk
+			chunkCollisions[c].Shape = null;
 			return;
 		}
 
@@ -492,6 +444,10 @@ public partial class Terrain : Node
 		var mesh = new ArrayMesh();
 		mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
 		inst.Mesh = mesh;
+
+		var shape = new ConcavePolygonShape3D();
+		shape.Data = verts; // every 3 vertices = one triangle, same order as the mesh
+		chunkCollisions[c].Shape = shape;
 	}
 
 	private MeshInstance3D getChunkNode(Vector3I c){
@@ -500,6 +456,12 @@ public partial class Terrain : Node
 			inst.MaterialOverride = terrianMesh.MaterialOverride;
 			terrianMesh.AddChild(inst);
 			chunks[c] = inst;
+
+			var body = new StaticBody3D();
+			var shape = new CollisionShape3D();
+			body.AddChild(shape);
+			inst.AddChild(body);
+			chunkCollisions[c] = shape;
 		}
 		return inst;
 	}

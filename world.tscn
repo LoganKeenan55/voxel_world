@@ -20,7 +20,7 @@ script = ExtResource("1_fj7yv")
 terrain = NodePath("Terrain")
 worldSize = 64
 voxelSize = 0.5
-noiseSeed = 32
+noiseSeed = 42
 noiseFrequency = 0.08
 
 [node name="Terrain" type="Node" parent="." node_paths=PackedStringArray("terrianMesh")]
@@ -29,10 +29,17 @@ terrianMesh = NodePath("MeshInstance3D")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Terrain"]
 
-[node name="Camera" type="Camera3D" parent="."]
+[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("rayCast", "terrain", "terrainNode")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.067914)
 current = true
 script = ExtResource("3_tlwt5")
+rayCast = NodePath("RayCast3D")
+terrain = NodePath("../Terrain")
+terrainNode = NodePath("../Terrain/MeshInstance3D")
+
+[node name="RayCast3D" type="RayCast3D" parent="Camera"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+target_position = Vector3(0, -30, 0)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.5152027, 0.85706836, 0, -0.85706836, 0.5152027, 0, 0, 0)
