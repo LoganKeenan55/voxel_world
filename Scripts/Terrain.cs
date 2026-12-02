@@ -310,9 +310,11 @@ public partial class Terrain : Node
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
-		if (Input.IsActionJustPressed("ctrl"))
-		{
-			updateMesh(1,1,1);
+		if (Input.IsActionJustPressed("ctrl")){
+			setVoxelInRadius(30,30,30,25,0);
+		}
+		if (Input.IsActionJustPressed("space")){
+			setVoxelInRadius(30,30,30,25,1);
 		}
 	}
 
@@ -528,7 +530,43 @@ public partial class Terrain : Node
 		GD.Print($"updateMesh end: {sw.ElapsedMilliseconds} ms");
 	}
 
-	public void removeVoxelsInRadius(int x, int y, int z, int r){
-		
+	public void updateMeshRegion(int minX, int minY, int minZ, int maxX, int maxY, int maxZ){
+		int cells = worldSize - 1;
+		var dirty = new HashSet<Vector3I>();
+
+		//voxel n is touched by cells n-1 and n, so widen the box by 1 on the low side
+		int cx0 = Math.Max(minX - 1, 0), cx1 = Math.Min(maxX, cells - 1);
+		int cy0 = Math.Max(minY - 1, 0), cy1 = Math.Min(maxY, cells - 1);
+		int cz0 = Math.Max(minZ - 1, 0), cz1 = Math.Min(maxZ, cells - 1);
+
+		for (int cx = cx0 / cellsPerChunk; cx <= cx1 / cellsPerChunk; cx++)
+			for (int cy = cy0 / cellsPerChunk; cy <= cy1 / cellsPerChunk; cy++)
+				for (int cz = cz0 / cellsPerChunk; cz <= cz1 / cellsPerChunk; cz++)
+					dirty.Add(new Vector3I(cx, cy, cz));
+
+		foreach (var c in dirty) buildChunk(c);
+	}
+
+	public void setVoxelInRadius(int x, int y, int z, int r, float val){
+		float r2 = r*r;
+		int m = worldSize - 1;
+
+		int minX = Math.Max(x - r, 0), maxX = Math.Min(x + r, m);
+		int minY = Math.Max(y - r, 0), maxY = Math.Min(y + r, m);
+		int minZ = Math.Max(z - r, 0), maxZ = Math.Min(z + r, m);
+
+		for (int x0 = minX; x0 <= maxX; x0++){
+				for (int y0 = minY; y0 <= maxY; y0++){
+					for (int z0 = minZ; z0 <= maxZ; z0++){
+						int dx = x0 - x, dy = y0 - y, dz = z0 - z;
+						if (dx*dx + dy*dy + dz*dz <= r2){
+							setVoxel(x0, y0, z0, val);
+						}
+					}
+				}
+			}
+
+		updateMeshRegion(minX, minY, minZ, maxX, maxY, maxZ);
+				
 	}
 }

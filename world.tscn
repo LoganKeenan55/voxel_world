@@ -20,7 +20,7 @@ script = ExtResource("1_fj7yv")
 terrain = NodePath("Terrain")
 worldSize = 64
 voxelSize = 0.5
-noiseSeed = 42
+noiseSeed = 32
 noiseFrequency = 0.08
 
 [node name="Terrain" type="Node" parent="." node_paths=PackedStringArray("terrianMesh")]
