@@ -92,6 +92,6 @@ public partial class Camera : Camera3D
 		int y = Mathf.RoundToInt(p.Y / voxelSize);
 		int z = Mathf.RoundToInt(p.Z / voxelSize);
 
-		terrain.setVoxelInRadius(x, y, z, brushRadius + , dig ? 0f : 1f);
+		terrain.setVoxelInRadius(x, y, z, brushRadius, dig ? 0f : 1f);
 	}
 }
