@@ -305,7 +305,7 @@ public partial class Terrain : Node
 		{0, 9, 1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
 		{0, 3, 8, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1},
 		{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}
-		};
+	};
 
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.

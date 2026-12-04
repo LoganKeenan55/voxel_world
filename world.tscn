@@ -1,10 +1,12 @@
-[gd_scene load_steps=8 format=3 uid="uid://ovltdh2bpyco"]
+[gd_scene format=3 uid="uid://ovltdh2bpyco"]
 
 [ext_resource type="Script" uid="uid://ccdvn3cd2s1te" path="res://Scripts/World.cs" id="1_fj7yv"]
 [ext_resource type="Script" uid="uid://butvixqpxqaq4" path="res://Scripts/Terrain.cs" id="2_tlwt5"]
-[ext_resource type="Script" uid="uid://bcg67upngncik" path="res://Scripts/Camera.cs" id="3_tlwt5"]
+[ext_resource type="Script" uid="uid://cp63cse82eahn" path="res://Scripts/Player.cs" id="3_aqk2v"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_tlwt5"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ji818"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_tlwt5"]
 
@@ -15,38 +17,42 @@ sky_material = SubResource("ProceduralSkyMaterial_tlwt5")
 background_mode = 2
 sky = SubResource("Sky_aqk2v")
 
-[node name="World" type="Node3D" node_paths=PackedStringArray("terrain")]
+[node name="World" type="Node3D" unique_id=490141045 node_paths=PackedStringArray("terrain")]
 script = ExtResource("1_fj7yv")
 terrain = NodePath("Terrain")
 worldSize = 64
-voxelSize = 0.5
+voxelSize = 0.063
 noiseSeed = 42
 noiseFrequency = 0.08
 
-[node name="Terrain" type="Node" parent="." node_paths=PackedStringArray("terrianMesh")]
+[node name="Terrain" type="Node" parent="." unique_id=1032063186 node_paths=PackedStringArray("terrianMesh")]
 script = ExtResource("2_tlwt5")
 terrianMesh = NodePath("MeshInstance3D")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Terrain"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Terrain" unique_id=1095461156]
 
-[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("rayCast", "terrain", "terrainNode")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.067914)
-current = true
-script = ExtResource("3_tlwt5")
-rayCast = NodePath("RayCast3D")
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1763992870]
+transform = Transform3D(1, 0, 0, 0, 0.5152027, 0.85706836, 0, -0.85706836, 0.5152027, 0, 0, 0)
+
+[node name="Player" type="CharacterBody3D" parent="." unique_id=208380400 node_paths=PackedStringArray("terrain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("3_aqk2v")
 terrain = NodePath("../Terrain")
-terrainNode = NodePath("../Terrain/MeshInstance3D")
 
-[node name="RayCast3D" type="RayCast3D" parent="Camera"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Player" unique_id=247154692]
+mesh = SubResource("CapsuleMesh_tlwt5")
+skeleton = NodePath("../..")
+
+[node name="Camera" type="Camera3D" parent="Player" unique_id=3948082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62498236, -0.014796615)
+current = true
+
+[node name="RayCast3D" type="RayCast3D" parent="Player/Camera" unique_id=340656090]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 target_position = Vector3(0, -30, 0)
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.5152027, 0.85706836, 0, -0.85706836, 0.5152027, 0, 0, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=1935505493]
+shape = SubResource("CapsuleShape3D_ji818")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-mesh = SubResource("CapsuleMesh_tlwt5")
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1661477393]
 environment = SubResource("Environment_036b0")
