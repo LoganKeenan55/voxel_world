@@ -15,9 +15,13 @@ sky_material = SubResource("ProceduralSkyMaterial_tlwt5")
 background_mode = 2
 sky = SubResource("Sky_aqk2v")
 
+<<<<<<< Updated upstream
 [node name="World" type="Node3D" node_paths=PackedStringArray("terrain")]
+=======
+[node name="World" type="Node3D" unique_id=490141045]
+>>>>>>> Stashed changes
 script = ExtResource("1_fj7yv")
-terrain = NodePath("Terrain")
+worldType = 1
 worldSize = 64
 voxelSize = 0.5
 noiseSeed = 42
