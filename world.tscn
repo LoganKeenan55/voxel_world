@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3 uid="uid://ovltdh2bpyco"]
+[gd_scene format=3 uid="uid://ovltdh2bpyco"]
 
 [ext_resource type="Script" uid="uid://ccdvn3cd2s1te" path="res://Scripts/World.cs" id="1_fj7yv"]
 [ext_resource type="Script" uid="uid://butvixqpxqaq4" path="res://Scripts/Terrain.cs" id="2_tlwt5"]
@@ -15,11 +15,7 @@ sky_material = SubResource("ProceduralSkyMaterial_tlwt5")
 background_mode = 2
 sky = SubResource("Sky_aqk2v")
 
-<<<<<<< Updated upstream
-[node name="World" type="Node3D" node_paths=PackedStringArray("terrain")]
-=======
-[node name="World" type="Node3D" unique_id=490141045]
->>>>>>> Stashed changes
+[node name="World" type="Node3D" unique_id=779750353]
 script = ExtResource("1_fj7yv")
 worldType = 1
 worldSize = 64
@@ -27,13 +23,13 @@ voxelSize = 0.5
 noiseSeed = 42
 noiseFrequency = 0.08
 
-[node name="Terrain" type="Node" parent="." node_paths=PackedStringArray("terrianMesh")]
+[node name="Terrain" type="Node" parent="." unique_id=1773504279 node_paths=PackedStringArray("terrianMesh")]
 script = ExtResource("2_tlwt5")
 terrianMesh = NodePath("MeshInstance3D")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Terrain"]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Terrain" unique_id=1024568431]
 
-[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("rayCast", "terrain", "terrainNode")]
+[node name="Camera" type="Camera3D" parent="." unique_id=38154332 node_paths=PackedStringArray("rayCast", "terrain", "terrainNode")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.067914)
 current = true
 script = ExtResource("3_tlwt5")
@@ -41,16 +37,16 @@ rayCast = NodePath("RayCast3D")
 terrain = NodePath("../Terrain")
 terrainNode = NodePath("../Terrain/MeshInstance3D")
 
-[node name="RayCast3D" type="RayCast3D" parent="Camera"]
+[node name="RayCast3D" type="RayCast3D" parent="Camera" unique_id=367233425]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
 target_position = Vector3(0, -30, 0)
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1303539624]
 transform = Transform3D(1, 0, 0, 0, 0.5152027, 0.85706836, 0, -0.85706836, 0.5152027, 0, 0, 0)
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=885897388]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 mesh = SubResource("CapsuleMesh_tlwt5")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1639260979]
 environment = SubResource("Environment_036b0")
