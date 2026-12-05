@@ -2,11 +2,6 @@ using Godot;
 using Godot.Collections;
 using System;
 
-public enum VoxelType{
-    air = 0,
-    ground = 1,
-
-};
 
 public enum WorldType
 {
@@ -78,25 +73,41 @@ public partial class World : Node3D{
         }
 		terrain.generateMesh();
 	}
+    private static readonly (float minFrac, Terrain.VoxelType type)[] LAYERS = {
+        (0.95f, Terrain.VoxelType.grass),
+        (0.85f, Terrain.VoxelType.dirt),
+        (0.55f, Terrain.VoxelType.crust),
+        (0.20f, Terrain.VoxelType.mantle),
+    };
+	
+    public void generateSphereWorld(){
+        int resolution = (int)(worldSize / voxelSize) + 1;
+        terrain.setWorldSize(resolution, voxelSize);
 
-	//samples noise and sets voxels
-	public void generateSphereWorld(){
-		int resolution = (int)(worldSize / voxelSize) + 1;
-        float radius = resolution + .5f;
-		terrain.setWorldSize(resolution, voxelSize);
-		for(int x = 0; x < resolution; x++){
-			for(int y = 0; y < resolution; y++){
-				for(int z = 0; z < resolution; z++){
-					//get value from gd.fastNoise map value from 0->1
-                    float xSquared = (x - radius / 2) * (x - radius / 2);
-                    float ySquared = (y - radius / 2) * (y - radius / 2);
-                    float zSquared = (z - radius / 2) * (z - radius / 2);
-					float value = xSquared + ySquared + zSquared <= radius * radius / 4 ? 1 : 0;
-					terrain.setVoxel(x,y,z,value);
-				}
-			}
-		}
-	}
+        float center = (resolution - 1) / 2f; //middle voxel index
+        float radius = center;
+
+        for (int x = 0; x < resolution; x++){
+            for (int y = 0; y < resolution; y++){
+                for (int z = 0; z < resolution; z++){
+                    float dx = x - center, dy = y - center, dz = z - center;
+                    float frac = Mathf.Sqrt(dx*dx + dy*dy + dz*dz) / radius;
+
+                    int type = 0; //air outside the sphere
+                    if (frac <= 1f){
+                        type = (int)Terrain.VoxelType.core;
+                        foreach (var layer in LAYERS){
+                            if (frac >= layer.minFrac){
+                                type = (int)layer.type;
+                                break;
+                            }
+                        }
+                    }
+                    terrain.setVoxel(x, y, z, type);
+                }
+            }
+        }
+    }
 
     public void generateNoiseWorld ()
     {
@@ -106,8 +117,8 @@ public partial class World : Node3D{
 			for(int y = 0; y < resolution; y++){
 				for(int z = 0; z < resolution; z++){
 					//get value from gd.fastNoise map value from 0->1
-					float value = (noise.GetNoise3D(x * voxelSize,y * voxelSize,z * voxelSize) + 1) / 2;
-					terrain.setVoxel(x,y,z,value);
+					int value = (int)(noise.GetNoise3D(x * voxelSize,y * voxelSize,z * voxelSize) + 1) / 2;
+					terrain.setVoxel(x,y,z, value);
 				}
 			}
 		}

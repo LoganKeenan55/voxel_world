@@ -4,6 +4,16 @@ using System.Collections.Generic;
 
 public partial class Terrain : Node
 {
+	
+	public enum VoxelType{
+		air = 0,
+		grass = 1,
+		dirt = 2,
+		crust = 3,
+		mantle = 4,
+		core = 5
+	};
+
 	private int worldSize;
 	private float voxelSize;
 	private int[,,] voxelArr;
@@ -20,6 +30,7 @@ public partial class Terrain : Node
 
 	//buffer used to build each chunk, cleared each time
 	private List<Vector3> vertices = new List<Vector3>();
+	private List<int> vertexMats = new List<int>();
 	
 	[Export]
 	private MeshInstance3D terrianMesh;
@@ -311,6 +322,7 @@ public partial class Terrain : Node
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
+
 	}
 
 	//build entire mesh bases off voxels
@@ -344,12 +356,15 @@ public partial class Terrain : Node
 			Vector3 posB = new Vector3(x+p1.X, y+p1.Y, z+p1.Z) * voxelSize;
 
 			//interp between 2 points
-			float valA = getVoxel(x + p0.X, y + p0.Y, z + p0.Z);
-			float valB = getVoxel(x + p1.X, y + p1.Y, z + p1.Z);
-
+			float valA = getVoxel(x + p0.X, y + p0.Y, z + p0.Z) > 0 ? 1f : 0f;
+			float valB = getVoxel(x + p1.X, y + p1.Y, z + p1.Z) > 0 ? 1f : 0f;
 			Vector3 position = calculateInterpolation(posA, posB, valA, valB);
 
 			vertices.Add(position);
+
+			int idA = getVoxel(x + p0.X, y + p0.Y, z + p0.Z);
+			int idB = getVoxel(x + p1.X, y + p1.Y, z + p1.Z);
+			vertexMats.Add(idA > 0 ? idA : idB); //every surface vertex has one solid and one air corner
 		}
 	}
 
@@ -375,8 +390,8 @@ public partial class Terrain : Node
 		return voxelArr;
 	}
 
-	public void setVoxel(int x, int y, int z, float type){
-		voxelArr[x,y,z] = type > 0.6? 1 : 0;
+	public void setVoxel(int x, int y, int z, int type){
+		voxelArr[x,y,z] = type;
 	}
 
 	public int getVoxel(int x, int y, int z){
@@ -400,6 +415,7 @@ public partial class Terrain : Node
 
 	private void buildChunk(Vector3I c){
 		vertices.Clear();
+		vertexMats.Clear();
 		int cells = worldSize - 1;
 
 		//build range of cells chunk covers from x0 -> x1
@@ -426,6 +442,7 @@ public partial class Terrain : Node
 
 		var verts = new Vector3[count];
 		var normals = new Vector3[count];
+		var colors = new Color[count];
 
 		for (int i = 0; i < count; i += 3){
 			Vector3 v0 = vertices[i];
@@ -434,12 +451,17 @@ public partial class Terrain : Node
 			Vector3 n = (v0 - v2).Cross(v0 - v1).Normalized();
 			verts[i] = v0;     verts[i + 1] = v1;     verts[i + 2] = v2;
 			normals[i] = n;    normals[i + 1] = n;    normals[i + 2] = n;
+
+			//one material per triangle, so nothing blends between IDs
+			Color color = new Color(vertexMats[i] / 255f, 0, 0, 1);
+			colors[i] = color;   colors[i + 1] = color;   colors[i + 2] = color;
 		}
 
 		var arrays = new Godot.Collections.Array();
 		arrays.Resize((int)Mesh.ArrayType.Max);
 		arrays[(int)Mesh.ArrayType.Vertex] = verts;
 		arrays[(int)Mesh.ArrayType.Normal] = normals;
+		arrays[(int)Mesh.ArrayType.Color] = colors;
 
 		var mesh = new ArrayMesh();
 		mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
@@ -509,7 +531,7 @@ public partial class Terrain : Node
 		foreach (var c in dirty) buildChunk(c);
 	}
 
-	public void setVoxelInRadius(int x, int y, int z, int r, float val){
+	public void setVoxelInRadius(int x, int y, int z, int r, int val){
 		float r2 = r*r;
 		int m = worldSize - 1;
 
