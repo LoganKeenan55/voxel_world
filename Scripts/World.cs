@@ -2,11 +2,7 @@ using Godot;
 using Godot.Collections;
 using System;
 
-public enum VoxelType{
-	air = 0,
-	ground = 1,
-
-};
+namespace LogaNick.Scripts;
 
 public enum WorldType
 {
@@ -16,7 +12,7 @@ public enum WorldType
 
 [Tool]
 public partial class World : Node3D{
-	private FastNoiseLite noise = new FastNoiseLite();
+    private readonly FastNoiseLite noise = new FastNoiseLite();
 
     private bool usingNoise = true;
 
@@ -43,6 +39,8 @@ public partial class World : Node3D{
 	[Export] private int noiseSeed;
 	[Export] private float noiseFrequency;
 
+    private Vector3 center;
+
     public override void _ValidateProperty(Dictionary property)
     {
         // Match the exact C# property name
@@ -68,54 +66,64 @@ public partial class World : Node3D{
         if (Engine.IsEditorHint()) return;
         terrain = GetNode<Terrain>("Terrain");
 
-		setNoiseParams();
+		SetNoiseParams();
         if (worldType == WorldType.noise)
         {
-            generateNoiseWorld();
+            GenerateNoiseWorld();
         }
         else if (worldType == WorldType.sphere) {
-		    generateSphereWorld();
+		    GenerateSphereWorld();
         }
-		terrain.generateMesh();
+        center = GlobalPosition + new Vector3(worldSize / 2, worldSize / 2, worldSize / 2);
+		terrain.GenerateMesh();
 	}
 
-	//samples noise and sets voxels
-	public void generateSphereWorld(){
-		int resolution = (int)(worldSize / voxelSize) + 1;
-        float radius = resolution + .5f;
-		terrain.setWorldSize(resolution, voxelSize);
-		for(int x = 0; x < resolution; x++){
-			for(int y = 0; y < resolution; y++){
-				for(int z = 0; z < resolution; z++){
-					//get value from gd.fastNoise map value from 0->1
-                    float xSquared = (x - radius / 2) * (x - radius / 2);
-                    float ySquared = (y - radius / 2) * (y - radius / 2);
-                    float zSquared = (z - radius / 2) * (z - radius / 2);
-					float value = xSquared + ySquared + zSquared <= radius * radius / 4 ? 1 : 0;
-					terrain.setVoxel(x,y,z,value);
-				}
-			}
-		}
-	}
+    public Vector3 GetCenter()
+    {
+        return center;
+    }
+	
+    public void GenerateSphereWorld(){
+        int resolution = (int)(worldSize / voxelSize) + 1;
+        terrain.SetWorldSize(resolution, voxelSize);
 
-    public void generateNoiseWorld ()
+        float center = (resolution - 1) / 2f; //middle voxel index
+        float radius = center;
+
+        for (int x = 0; x < resolution; x++){
+            for (int y = 0; y < resolution; y++){
+                for (int z = 0; z < resolution; z++){
+                    float dx = x - center, dy = y - center, dz = z - center;
+                    float frac = Mathf.Sqrt(dx*dx + dy*dy + dz*dz) / radius;
+
+                    int type = 0; //air outside the sphere
+                    if (frac <= 1f){
+                        type = 1;
+                    }
+                    terrain.SetVoxel(x, y, z, type);
+                }
+            }
+        }
+    }
+
+    public void GenerateNoiseWorld ()
     {
         int resolution = (int)(worldSize / voxelSize) + 1;
-		terrain.setWorldSize(resolution, voxelSize);
+		terrain.SetWorldSize(resolution, voxelSize);
 		for(int x = 0; x < resolution; x++){
 			for(int y = 0; y < resolution; y++){
 				for(int z = 0; z < resolution; z++){
 					//get value from gd.fastNoise map value from 0->1
-					float value = (noise.GetNoise3D(x * voxelSize,y * voxelSize,z * voxelSize) + 1) / 2;
-					terrain.setVoxel(x,y,z,value);
+					int value = (int)(noise.GetNoise3D(x * voxelSize,y * voxelSize,z * voxelSize) + 1) / 2;
+					terrain.SetVoxel(x,y,z, value);
 				}
 			}
 		}
     }
 
-	public void setNoiseParams(){
-		noise.Seed = noiseSeed;
-		noise.Frequency = noiseFrequency;
-		noise.NoiseType = FastNoiseLite.NoiseTypeEnum.Value;
-	}
+    public void SetNoiseParams(){
+        noise.Seed = noiseSeed;
+        noise.Frequency = noiseFrequency;
+        noise.NoiseType = FastNoiseLite.NoiseTypeEnum.Value;
+    }
 }

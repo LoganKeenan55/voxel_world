@@ -2,24 +2,24 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
+namespace LogaNick.Scripts;
 public partial class Terrain : Node
 {
 	private int worldSize;
 	private float voxelSize;
 	private int[,,] voxelArr;
 	private const float ISO_LEVEL = 0.5f;
-
 	
 	private float chunkWorldSize = 8f; //how big chunks are in world units
 	private int cellsPerChunk; //how many voxels fit along one side of chunk
 	private int chunkCount; // chunks per axis
 
 	//chunk lookup tables
-	private Dictionary<Vector3I, MeshInstance3D> chunks = new();
-	private Dictionary<Vector3I, CollisionShape3D> chunkCollisions = new();
+	private readonly Dictionary<Vector3I, MeshInstance3D> chunks = new();
+	private readonly Dictionary<Vector3I, CollisionShape3D> chunkCollisions = new();
 
 	//buffer used to build each chunk, cleared each time
-	private List<Vector3> vertices = new List<Vector3>();
+	private readonly List<Vector3> vertices = new List<Vector3>();
 	
 	[Export]
 	private MeshInstance3D terrianMesh;
@@ -315,18 +315,18 @@ public partial class Terrain : Node
 
 	//build entire mesh bases off voxels
 	//call when first creating world
-	public void generateMesh(){
+	public void GenerateMesh(){
 		for (int cx = 0; cx < chunkCount; cx++){
 			for (int cy = 0; cy < chunkCount; cy++){
 				for (int cz = 0; cz < chunkCount; cz++){
-					buildChunk(new Vector3I(cx, cy, cz));
+					BuildChunk(new Vector3I(cx, cy, cz));
 				}
 			}
 		}
 	}
 
-	public void marchingCubes(int x, int y, int z){
-		int idx = getCubeIndex(x, y, z);
+	public void MarchingCubes(int x, int y, int z){
+		int idx = GetCubeIndex(x, y, z);
 		for (int i = 0; i < 16; i++){
 			int edgeIndex = TRIANGULATIONS[idx, i];
 			if (edgeIndex < 0){
@@ -344,46 +344,46 @@ public partial class Terrain : Node
 			Vector3 posB = new Vector3(x+p1.X, y+p1.Y, z+p1.Z) * voxelSize;
 
 			//interp between 2 points
-			float valA = getVoxel(x + p0.X, y + p0.Y, z + p0.Z);
-			float valB = getVoxel(x + p1.X, y + p1.Y, z + p1.Z);
+			float valA = GetVoxel(x + p0.X, y + p0.Y, z + p0.Z);
+			float valB = GetVoxel(x + p1.X, y + p1.Y, z + p1.Z);
 
-			Vector3 position = calculateInterpolation(posA, posB, valA, valB);
+			Vector3 position = CalculateInterpolation(posA, posB, valA, valB);
 
 			vertices.Add(position);
 		}
 	}
 
-	public int getCubeIndex(int x, int y, int z){
+	public int GetCubeIndex(int x, int y, int z){
 		int idx = 0;
-		idx |= (getVoxel(x, y, z) < ISO_LEVEL ? 1 : 0) << 0;
-		idx |= (getVoxel(x, y, z + 1) < ISO_LEVEL ? 1 : 0) << 1;
-		idx |= (getVoxel(x + 1, y, z + 1) < ISO_LEVEL ? 1 : 0) << 2;
-		idx |= (getVoxel(x + 1, y, z) < ISO_LEVEL ? 1 : 0) << 3;
-		idx |= (getVoxel(x, y + 1, z) < ISO_LEVEL ? 1 : 0) << 4;
-		idx |= (getVoxel(x, y + 1, z + 1) < ISO_LEVEL ? 1 : 0) << 5;
-		idx |= (getVoxel(x + 1, y + 1, z + 1) < ISO_LEVEL ? 1 : 0) << 6;
-		idx |= (getVoxel(x + 1, y + 1, z) < ISO_LEVEL ? 1 : 0) << 7;
+		idx |= (GetVoxel(x, y, z) < ISO_LEVEL ? 1 : 0) << 0;
+		idx |= (GetVoxel(x, y, z + 1) < ISO_LEVEL ? 1 : 0) << 1;
+		idx |= (GetVoxel(x + 1, y, z + 1) < ISO_LEVEL ? 1 : 0) << 2;
+		idx |= (GetVoxel(x + 1, y, z) < ISO_LEVEL ? 1 : 0) << 3;
+		idx |= (GetVoxel(x, y + 1, z) < ISO_LEVEL ? 1 : 0) << 4;
+		idx |= (GetVoxel(x, y + 1, z + 1) < ISO_LEVEL ? 1 : 0) << 5;
+		idx |= (GetVoxel(x + 1, y + 1, z + 1) < ISO_LEVEL ? 1 : 0) << 6;
+		idx |= (GetVoxel(x + 1, y + 1, z) < ISO_LEVEL ? 1 : 0) << 7;
 		return idx;
 	}
 
-	public Vector3 calculateInterpolation(Vector3 a, Vector3 b, float valA, float valB){
+	public Vector3 CalculateInterpolation(Vector3 a, Vector3 b, float valA, float valB){
 		float t = (ISO_LEVEL - valA) / (valB - valA);
 		return a + t * (b - a);
 	}
 
-	public int[,,] getVoxelArr(){
+	public int[,,] GetVoxelArr(){
 		return voxelArr;
 	}
 
-	public void setVoxel(int x, int y, int z, float type){
+	public void SetVoxel(int x, int y, int z, float type){
 		voxelArr[x,y,z] = type > 0.6? 1 : 0;
 	}
 
-	public int getVoxel(int x, int y, int z){
+	public int GetVoxel(int x, int y, int z){
 		return voxelArr[x,y,z];
 	}
 
-	public void setWorldSize(int ws, float vs){
+	public void SetWorldSize(int ws, float vs){
 		worldSize = ws;
 		voxelSize = vs;
 		voxelArr = new int[worldSize,worldSize,worldSize];
@@ -398,7 +398,7 @@ public partial class Terrain : Node
 		chunks.Clear();
 	}
 
-	private void buildChunk(Vector3I c){
+	private void BuildChunk(Vector3I c){
 		vertices.Clear();
 		int cells = worldSize - 1;
 
@@ -413,9 +413,9 @@ public partial class Terrain : Node
 		for (int x = x0; x < x1; x++)
 			for (int y = y0; y < y1; y++)
 				for (int z = z0; z < z1; z++)
-					marchingCubes(x, y, z);
+					MarchingCubes(x, y, z);
 
-		var inst = getChunkNode(c);
+		var inst = GetChunkNode(c);
 
 		int count = vertices.Count;
 		if(count == 0){
@@ -450,7 +450,7 @@ public partial class Terrain : Node
 		chunkCollisions[c].Shape = shape;
 	}
 
-	private MeshInstance3D getChunkNode(Vector3I c){
+	private MeshInstance3D GetChunkNode(Vector3I c){
 		if (!chunks.TryGetValue(c, out var inst)){
 			inst = new MeshInstance3D();
 			inst.MaterialOverride = terrianMesh.MaterialOverride;
@@ -467,7 +467,7 @@ public partial class Terrain : Node
 	}
 
 	//update chunks at specific x,y,z
-	public void updateMesh(int x, int y, int z){
+	public void UpdateMesh(int x, int y, int z){
 		var sw = System.Diagnostics.Stopwatch.StartNew();
 		GD.Print($"updateMesh start: {sw.ElapsedMilliseconds} ms");
 
@@ -487,12 +487,12 @@ public partial class Terrain : Node
 			}
 		}
 		foreach(var c in dirty){
-			buildChunk(c);
+			BuildChunk(c);
 		}
 		GD.Print($"updateMesh end: {sw.ElapsedMilliseconds} ms");
 	}
 
-	public void updateMeshRegion(int minX, int minY, int minZ, int maxX, int maxY, int maxZ){
+	public void UpdateMeshRegion(int minX, int minY, int minZ, int maxX, int maxY, int maxZ){
 		int cells = worldSize - 1;
 		var dirty = new HashSet<Vector3I>();
 
@@ -506,10 +506,10 @@ public partial class Terrain : Node
 				for (int cz = cz0 / cellsPerChunk; cz <= cz1 / cellsPerChunk; cz++)
 					dirty.Add(new Vector3I(cx, cy, cz));
 
-		foreach (var c in dirty) buildChunk(c);
+		foreach (var c in dirty) BuildChunk(c);
 	}
 
-	public void setVoxelInRadius(int x, int y, int z, int r, float val){
+	public void SetVoxelInRadius(int x, int y, int z, int r, float val){
 		float r2 = r*r;
 		int m = worldSize - 1;
 
@@ -522,13 +522,13 @@ public partial class Terrain : Node
 					for (int z0 = minZ; z0 <= maxZ; z0++){
 						int dx = x0 - x, dy = y0 - y, dz = z0 - z;
 						if (dx*dx + dy*dy + dz*dz <= r2){
-							setVoxel(x0, y0, z0, val);
+							SetVoxel(x0, y0, z0, val);
 						}
 					}
 				}
 			}
 
-		updateMeshRegion(minX, minY, minZ, maxX, maxY, maxZ);
+		UpdateMeshRegion(minX, minY, minZ, maxX, maxY, maxZ);
 				
 	}
 }

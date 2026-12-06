@@ -1,6 +1,8 @@
 using Godot;
 using System;
 
+namespace LogaNick.Scripts;
+
 public partial class Player : CharacterBody3D
 {
 
@@ -15,11 +17,16 @@ public partial class Player : CharacterBody3D
 	/*OnReady*/ private RayCast3D rayCast;
 	/*OnReady*/ private MeshInstance3D terrainNode;
 
+
+    /*OnReady*/ private World world;
+
 	private float voxelSize = .5f;
 	private int brushRadius = 4; // (voxels)
 
+    private float globalPitch = 0f;
+    private float globalRoll = 0f;
+
     public override void _Ready() {
-        base._Ready();
 
 		camera = GetNode<Camera3D>("Camera");
 		rayCast = GetNode<RayCast3D>("Camera/RayCast3D");
@@ -28,20 +35,26 @@ public partial class Player : CharacterBody3D
 
 		Input.MouseMode = Input.MouseModeEnum.Captured;
 
+        world = (World)GetParent();
 		
     }
 
 
 	public override void _PhysicsProcess(double delta) {
-		
+
+        
+        Vector3 dir = GetDown();
+    
+        globalPitch = (float) Mathf.RadToDeg(Math.Asin(Math.Clamp(-dir.Z, -1.0, 1.0)));
+        globalRoll = (float) Mathf.RadToDeg(Math.Atan2(dir.X, -dir.Y));
+
+        RotationDegrees = new Vector3(globalPitch, RotationDegrees.Y, globalRoll);
 
 		HandleMovement((float)delta);
 		UpdateTerrain();
 
 		if (Input.IsActionJustPressed("`"))
 			GetTree().Quit(); 
-
-		
 
 	}
 
@@ -50,42 +63,53 @@ public partial class Player : CharacterBody3D
 
 		// Add the gravity.
 		if (!IsOnFloor()) {
-			// velocity += GetGravity() * (float)delta;
+			velocity += GetDown() * delta * 900.8f;
 		}
 
 		// Handle Jump.
-		if (Input.IsActionJustPressed("ui_accept") /*&& IsOnFloor()*/) {
+		if (Input.IsActionJustPressed("ui_accept") && IsOnFloor()) {
 			velocity.Y = JumpVelocity;
 		}
 
-		// Get the input direction and handle the movement/deceleration.
-		// As good practice, you should replace UI actions with custom gameplay actions.
+        if (Input.IsActionJustPressed("ui_cancel")) {
+			Input.MouseMode = Input.MouseModeEnum.Visible;
+		}
+
+        Basis cameraYawBasis = new Basis(Vector3.Up, camera.Rotation.Y);
 		Vector2 inputDir = Input.GetVector("a", "d", "w", "s");
-		Vector3 direction = (Transform.Basis * new Vector3(inputDir.X, 0, inputDir.Y)).Normalized();
-		if (direction != Vector3.Zero) {
+		Vector3 direction = (Transform.Basis * cameraYawBasis * new Vector3(inputDir.X, 0, inputDir.Y)).Normalized();
+        
+
+        if (direction != Vector3.Zero && IsOnFloor()) {
 			velocity.X = direction.X * MoveSpeed;
+            velocity.Y = direction.Y * MoveSpeed;
 			velocity.Z = direction.Z * MoveSpeed;
 		} 
-		else {
+		else if (IsOnFloor()) {
 			velocity.X = Mathf.MoveToward(Velocity.X, 0, MoveSpeed);
+            velocity.Y = Mathf.MoveToward(Velocity.Y, 0, MoveSpeed);
 			velocity.Z = Mathf.MoveToward(Velocity.Z, 0, MoveSpeed);
 		}
 		
+        // GD.Print(RotationDegrees);
+
 		Velocity = velocity;
 		MoveAndSlide();
 	}
 
+    private Vector3 GetDown()
+    {
+        return (world.GetCenter() - GlobalPosition).Normalized();
+    }
+
 	public override void _Input(InputEvent @event) {
 		if (@event is InputEventMouseMotion mouseMotion) {	
-			float yaw = RotationDegrees.Y - mouseMotion.Relative.X * Sensitivity;
-			float pitch = camera.RotationDegrees.X - mouseMotion.Relative.Y * Sensitivity;
+			float localPitch = camera.RotationDegrees.X - mouseMotion.Relative.Y * Sensitivity;
+			float localYaw = camera.RotationDegrees.Y - mouseMotion.Relative.X * Sensitivity;
 
-			pitch = Mathf.Clamp(pitch, -90f, 90f);
-
-			RotationDegrees = new Vector3(RotationDegrees.X, yaw, RotationDegrees.Z);
-			camera.RotationDegrees = new Vector3(pitch, camera.RotationDegrees.Y, camera.RotationDegrees.Z);
-
-			RotationDegrees = new Vector3(pitch, yaw, 0f);
+			localPitch = Mathf.Clamp(localPitch, -90f, 90f);
+            
+            camera.RotationDegrees = new Vector3(localPitch, localYaw, camera.RotationDegrees.Z);
 		}
 	}
 
@@ -110,6 +134,6 @@ public partial class Player : CharacterBody3D
 		int y = Mathf.RoundToInt(p.Y / voxelSize);
 		int z = Mathf.RoundToInt(p.Z / voxelSize);
 
-		terrain.setVoxelInRadius(x, y, z, brushRadius, dig ? 0f : 1f);
+		terrain.SetVoxelInRadius(x, y, z, brushRadius, dig ? 0 : 1);
 	}
 }
