@@ -32,8 +32,7 @@ public partial class Terrain : Node
 	private List<Vector3> vertices = new List<Vector3>();
 	private List<int> vertexMats = new List<int>();
 	
-	[Export]
-	private MeshInstance3D terrianMesh;
+	/*OnReady*/ private MeshInstance3D terrainMesh;
 
 	private static readonly Vector3I[] POINTS = {
 		new(0, 0, 0),
@@ -319,15 +318,13 @@ public partial class Terrain : Node
 	};
 
 
-	// Called every frame. 'delta' is the elapsed time since the previous frame.
-	public override void _Process(double delta)
-	{
-
+	public override void _Ready() {
+		terrainMesh = GetNode<MeshInstance3D>("MeshInstance3D");
 	}
 
 	//build entire mesh bases off voxels
 	//call when first creating world
-	public void GenerateMesh(){
+	public void GenerateMesh() {
 		for (int cx = 0; cx < chunkCount; cx++){
 			for (int cy = 0; cy < chunkCount; cy++){
 				for (int cz = 0; cz < chunkCount; cz++){
@@ -337,9 +334,9 @@ public partial class Terrain : Node
 		}
 	}
 
-	public void MarchingCubes(int x, int y, int z){
+	public void MarchingCubes(int x, int y, int z) {
 		int idx = GetCubeIndex(x, y, z);
-		for (int i = 0; i < 16; i++){
+		for (int i = 0; i < 16; i++) {
 			int edgeIndex = TRIANGULATIONS[idx, i];
 			if (edgeIndex < 0){
 				break;
@@ -368,7 +365,7 @@ public partial class Terrain : Node
 		}
 	}
 
-	public int GetCubeIndex(int x, int y, int z){
+	public int GetCubeIndex(int x, int y, int z) {
 		int idx = 0;
 		idx |= (GetVoxel(x, y, z) < ISO_LEVEL ? 1 : 0) << 0;
 		idx |= (GetVoxel(x, y, z + 1) < ISO_LEVEL ? 1 : 0) << 1;
@@ -381,24 +378,24 @@ public partial class Terrain : Node
 		return idx;
 	}
 
-	public Vector3 CalculateInterpolation(Vector3 a, Vector3 b, float valA, float valB){
+	public Vector3 CalculateInterpolation(Vector3 a, Vector3 b, float valA, float valB) {
 		float t = (ISO_LEVEL - valA) / (valB - valA);
 		return a + t * (b - a);
 	}
 
-	public int[,,] GetVoxelArr(){
+	public int[,,] GetVoxelArr() {
 		return voxelArr;
 	}
 
-	public void SetVoxel(int x, int y, int z, int type){
+	public void SetVoxel(int x, int y, int z, int type) {
 		voxelArr[x,y,z] = type;
 	}
 
-	public int GetVoxel(int x, int y, int z){
+	public int GetVoxel(int x, int y, int z) {
 		return voxelArr[x,y,z];
 	}
 
-	public void SetWorldSize(int ws, float vs){
+	public void SetWorldSize(int ws, float vs) {
 		worldSize = ws;
 		voxelSize = vs;
 		voxelArr = new int[worldSize,worldSize,worldSize];
@@ -407,13 +404,13 @@ public partial class Terrain : Node
 		int cells = worldSize - 1;
 		chunkCount = (cells + cellsPerChunk - 1) / cellsPerChunk;
 
-		foreach(var c in chunks.Values){
+		foreach(var c in chunks.Values) {
 			c.QueueFree();
 		}
 		chunks.Clear();
 	}
 
-	private void BuildChunk(Vector3I c){
+	private void BuildChunk(Vector3I c) {
 		vertices.Clear();
 		vertexMats.Clear();
 		int cells = worldSize - 1;
@@ -434,7 +431,7 @@ public partial class Terrain : Node
 		var inst = GetChunkNode(c);
 
 		int count = vertices.Count;
-		if(count == 0){
+		if (count == 0) {
 			inst.SetMesh(null); //empty chunk
 			chunkCollisions[c].SetShape(null);
 			return;
@@ -444,7 +441,7 @@ public partial class Terrain : Node
 		var normals = new Vector3[count];
 		var colors = new Color[count];
 
-		for (int i = 0; i < count; i += 3){
+		for (int i = 0; i < count; i += 3) {
 			Vector3 v0 = vertices[i];
 			Vector3 v1 = vertices[i + 2];
 			Vector3 v2 = vertices[i + 1];
@@ -471,10 +468,10 @@ public partial class Terrain : Node
         chunkCollisions[c].SetShape(shape);
 	}
 
-	private MeshInstance3D GetChunkNode(Vector3I c){
-		if (!chunks.TryGetValue(c, out var inst)){
-            inst = new MeshInstance3D { MaterialOverride = terrianMesh.GetMaterialOverride() };
-            terrianMesh.AddChild(inst);
+	private MeshInstance3D GetChunkNode(Vector3I c) {
+		if (!chunks.TryGetValue(c, out var inst)) {
+            inst = new MeshInstance3D { MaterialOverride = terrainMesh.GetMaterialOverride() };
+            terrainMesh.AddChild(inst);
 			chunks[c] = inst;
 
 			var body = new StaticBody3D();
@@ -487,16 +484,16 @@ public partial class Terrain : Node
 	}
 
 	//update chunks at specific x,y,z
-	public void UpdateMesh(int x, int y, int z){
+	public void UpdateMesh(int x, int y, int z) {
 		var sw = System.Diagnostics.Stopwatch.StartNew();
 		GD.Print($"updateMesh start: {sw.ElapsedMilliseconds} ms");
 
 		int cells = worldSize -1;
 		var dirty = new HashSet<Vector3I>();
 
-		for(int dx = -1; dx <= 0; dx++){
-			for(int dy = -1; dy <=0; dy++){
-				for (int dz = -1; dz <= 0; dz++){
+		for(int dx = -1; dx <= 0; dx++) {
+			for(int dy = -1; dy <=0; dy++) {
+				for (int dz = -1; dz <= 0; dz++) {
 					int cx = x + dx;
 					int cy = y + dy;
 					int cz = z + dz;
@@ -512,7 +509,7 @@ public partial class Terrain : Node
 		GD.Print($"updateMesh end: {sw.ElapsedMilliseconds} ms");
 	}
 
-	public void UpdateMeshRegion(int minX, int minY, int minZ, int maxX, int maxY, int maxZ){
+	public void UpdateMeshRegion(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
 		int cells = worldSize - 1;
 		var dirty = new HashSet<Vector3I>();
 
@@ -538,15 +535,15 @@ public partial class Terrain : Node
 		int minZ = Math.Max(z - r, 0), maxZ = Math.Min(z + r, m);
 
 		for (int x0 = minX; x0 <= maxX; x0++) {
-				for (int y0 = minY; y0 <= maxY; y0++) {
-					for (int z0 = minZ; z0 <= maxZ; z0++) {
-						int dx = x0 - x, dy = y0 - y, dz = z0 - z;
-						if (dx*dx + dy*dy + dz*dz <= r2) {
-							SetVoxel(x0, y0, z0, val); 
-						}
+			for (int y0 = minY; y0 <= maxY; y0++) {
+				for (int z0 = minZ; z0 <= maxZ; z0++) {
+					int dx = x0 - x, dy = y0 - y, dz = z0 - z;
+					if (dx*dx + dy*dy + dz*dz <= r2) {
+						SetVoxel(x0, y0, z0, val); 
 					}
 				}
 			}
+		}
 
 		UpdateMeshRegion(minX, minY, minZ, maxX, maxY, maxZ);
 				
