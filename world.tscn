@@ -20,7 +20,7 @@ sky = SubResource("Sky_aqk2v")
 [node name="World" type="Node3D" unique_id=490141045]
 script = ExtResource("1_fj7yv")
 worldType = 1
-worldSize = 64
+worldSize = 128
 voxelSize = 0.5
 noiseSeed = 42
 noiseFrequency = 0.08
@@ -31,11 +31,10 @@ terrianMesh = NodePath("MeshInstance3D")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Terrain" unique_id=1095461156]
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1763992870]
-transform = Transform3D(1, 0, 0, 0, 0.5152027, 0.85706836, 0, -0.85706836, 0.5152027, 0, 0, 0)
-
 [node name="Player" type="CharacterBody3D" parent="." unique_id=208380400 node_paths=PackedStringArray("terrain")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64, 138, 64)
+rotation_edit_mode = 1
+floor_max_angle = 1.2217305
 script = ExtResource("3_aqk2v")
 terrain = NodePath("../Terrain")
 
@@ -53,13 +52,12 @@ target_position = Vector3(0, -30, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=1935505493]
 shape = SubResource("CapsuleShape3D_ji818")
 
+[node name="CoyoteTimer" type="Timer" parent="Player" unique_id=1296940980]
+wait_time = 0.3
+one_shot = true
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1763992870]
+transform = Transform3D(1, 0, 0, 0, 0.5152027, 0.85706836, 0, -0.85706836, 0.5152027, 0, 0, 0)
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1661477393]
 environment = SubResource("Environment_036b0")
-
-[node name="Camera3D" type="Camera3D" parent="." unique_id=1078834517]
-transform = Transform3D(-0.732341, 0.039406735, -0.6797969, 0.008984876, 0.9987964, 0.04821927, 0.6808788, 0.02920506, -0.7318136, -12.816345, 41.45233, -13.741394)
-current = true
-
-[node name="CSGSphere3D" type="CSGSphere3D" parent="." unique_id=1419026565]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 32, 32)
-radius = 32.0

@@ -4,14 +4,13 @@ using System;
 
 namespace LogaNick.Scripts;
 
-public enum WorldType
-{
+public enum WorldType {
     noise = 0,
     sphere = 1,
 };
 
 [Tool]
-public partial class World : Node3D{
+public partial class World : Node3D {
     private readonly FastNoiseLite noise = new FastNoiseLite();
 
     private bool usingNoise = true;
@@ -22,8 +21,7 @@ public partial class World : Node3D{
 	/*OnReady*/ private Terrain terrain;
     [Export] private WorldType worldType {
         get => _worldType;
-        set
-        {
+        set {
             _worldType = value;
             usingNoise = value == WorldType.noise;
 
@@ -41,20 +39,16 @@ public partial class World : Node3D{
 
     private Vector3 center;
 
-    public override void _ValidateProperty(Dictionary property)
-    {
+    public override void _ValidateProperty(Dictionary property) {
         // Match the exact C# property name
-        if (property["name"].AsString().StartsWith("noise"))
-        {
+        if (property["name"].AsString().StartsWith("noise")) {
             var usage = property["usage"].As<PropertyUsageFlags>();
 
-            if (!usingNoise)
-            {
+            if (!usingNoise) {
                 // Remove from Inspector, but keep PropertyUsageFlags.Storage so its value still saves
                 usage &= ~PropertyUsageFlags.Editor;
             }
-            else
-            {
+            else {
                 // Show in Inspector
                 usage |= PropertyUsageFlags.Editor;
             }
@@ -62,42 +56,40 @@ public partial class World : Node3D{
             property["usage"] = (int)usage;
         }
     }
-	public override void _Ready(){
+	public override void _Ready() {
         if (Engine.IsEditorHint()) return;
         terrain = GetNode<Terrain>("Terrain");
 
 		SetNoiseParams();
-        if (worldType == WorldType.noise)
-        {
+        if (worldType == WorldType.noise) {
             GenerateNoiseWorld();
         }
         else if (worldType == WorldType.sphere) {
 		    GenerateSphereWorld();
         }
-        center = GlobalPosition + new Vector3(worldSize / 2, worldSize / 2, worldSize / 2);
+        center = GetGlobalPosition() + new Vector3(worldSize / 2, worldSize / 2, worldSize / 2);
 		terrain.GenerateMesh();
 	}
 
-    public Vector3 GetCenter()
-    {
+    public Vector3 GetPlanetCenter() {
         return center;
     }
 	
-    public void GenerateSphereWorld(){
+    public void GenerateSphereWorld() {
         int resolution = (int)(worldSize / voxelSize) + 1;
         terrain.SetWorldSize(resolution, voxelSize);
 
         float center = (resolution - 1) / 2f; //middle voxel index
         float radius = center;
 
-        for (int x = 0; x < resolution; x++){
-            for (int y = 0; y < resolution; y++){
-                for (int z = 0; z < resolution; z++){
+        for (int x = 0; x < resolution; x++) {
+            for (int y = 0; y < resolution; y++) {
+                for (int z = 0; z < resolution; z++) {
                     float dx = x - center, dy = y - center, dz = z - center;
                     float frac = Mathf.Sqrt(dx*dx + dy*dy + dz*dz) / radius;
 
                     int type = 0; //air outside the sphere
-                    if (frac <= 1f){
+                    if (frac <= 1f) {
                         type = 1;
                     }
                     terrain.SetVoxel(x, y, z, type);
@@ -106,8 +98,7 @@ public partial class World : Node3D{
         }
     }
 
-    public void GenerateNoiseWorld ()
-    {
+    public void GenerateNoiseWorld () {
         int resolution = (int)(worldSize / voxelSize) + 1;
 		terrain.SetWorldSize(resolution, voxelSize);
 		for(int x = 0; x < resolution; x++){
@@ -121,9 +112,9 @@ public partial class World : Node3D{
 		}
     }
 
-    public void SetNoiseParams(){
-        noise.Seed = noiseSeed;
-        noise.Frequency = noiseFrequency;
-        noise.NoiseType = FastNoiseLite.NoiseTypeEnum.Value;
+    public void SetNoiseParams() {
+        noise.SetSeed(noiseSeed);
+        noise.SetFrequency(noiseFrequency);
+        noise.SetNoiseType(FastNoiseLite.NoiseTypeEnum.Value);
     }
 }

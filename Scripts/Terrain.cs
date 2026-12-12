@@ -340,8 +340,8 @@ public partial class Terrain : Node
 			Vector3I p1 = POINTS[pointIndices.Y];
 
 			//global pos of the 2 points
-			Vector3 posA = new Vector3(x+p0.X, y+p0.Y, z+p0.Z) * voxelSize;
-			Vector3 posB = new Vector3(x+p1.X, y+p1.Y, z+p1.Z) * voxelSize;
+			Vector3 posA = new Vector3(x + p0.X, y + p0.Y, z + p0.Z) * voxelSize;
+			Vector3 posB = new Vector3(x + p1.X, y + p1.Y, z + p1.Z) * voxelSize;
 
 			//interp between 2 points
 			float valA = GetVoxel(x + p0.X, y + p0.Y, z + p0.Z);
@@ -419,8 +419,8 @@ public partial class Terrain : Node
 
 		int count = vertices.Count;
 		if(count == 0){
-			inst.Mesh = null; //empty chunk
-			chunkCollisions[c].Shape = null;
+			inst.SetMesh(null); //empty chunk
+			chunkCollisions[c].SetShape(null);
 			return;
 		}
 
@@ -443,18 +443,16 @@ public partial class Terrain : Node
 
 		var mesh = new ArrayMesh();
 		mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
-		inst.Mesh = mesh;
+		inst.SetMesh(mesh);
 
-		var shape = new ConcavePolygonShape3D();
-		shape.Data = verts; // every 3 vertices = one triangle, same order as the mesh
-		chunkCollisions[c].Shape = shape;
+        var shape = new ConcavePolygonShape3D { Data = verts }; // every 3 vertices = one triangle, same order as the mesh
+        chunkCollisions[c].SetShape(shape);
 	}
 
 	private MeshInstance3D GetChunkNode(Vector3I c){
 		if (!chunks.TryGetValue(c, out var inst)){
-			inst = new MeshInstance3D();
-			inst.MaterialOverride = terrianMesh.MaterialOverride;
-			terrianMesh.AddChild(inst);
+            inst = new MeshInstance3D { MaterialOverride = terrianMesh.GetMaterialOverride() };
+            terrianMesh.AddChild(inst);
 			chunks[c] = inst;
 
 			var body = new StaticBody3D();
