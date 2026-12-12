@@ -1,8 +1,18 @@
-[gd_scene format=3 uid="uid://ovltdh2bpyco"]
+[gd_scene load_steps=10 format=3 uid="uid://ovltdh2bpyco"]
 
 [ext_resource type="Script" uid="uid://ccdvn3cd2s1te" path="res://Scripts/World.cs" id="1_fj7yv"]
 [ext_resource type="Script" uid="uid://butvixqpxqaq4" path="res://Scripts/Terrain.cs" id="2_tlwt5"]
 [ext_resource type="Script" uid="uid://cp63cse82eahn" path="res://Scripts/Player.cs" id="3_aqk2v"]
+[ext_resource type="Shader" uid="uid://bl0ylqljr2usu" path="res://Shaders/Terrain.gdshader" id="3_aqk2v"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_036b0"]
+render_priority = 0
+shader = ExtResource("3_aqk2v")
+shader_parameter/grassColor = Color(0, 0.56381327, 0.20948279, 1)
+shader_parameter/dirtColor = Color(0.55643255, 0.25386563, 0.14195004, 1)
+shader_parameter/crustColor = Color(0.6, 0.6, 0.6, 1)
+shader_parameter/mantleColor = Color(0.2, 0.2, 0.2, 1)
+shader_parameter/coreColor = Color(0.7, 0.7, 0, 1)
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_tlwt5"]
 
@@ -25,17 +35,18 @@ voxelSize = 0.5
 noiseSeed = 42
 noiseFrequency = 0.08
 
-[node name="Terrain" type="Node" parent="." unique_id=1032063186 node_paths=PackedStringArray("terrianMesh")]
+[node name="Terrain" type="Node" parent="." node_paths=PackedStringArray("terrianMesh")]
 script = ExtResource("2_tlwt5")
 terrianMesh = NodePath("MeshInstance3D")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="Terrain" unique_id=1095461156]
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Terrain"]
+material_override = SubResource("ShaderMaterial_036b0")
 
-[node name="Player" type="CharacterBody3D" parent="." unique_id=208380400 node_paths=PackedStringArray("terrain")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64, 138, 64)
-rotation_edit_mode = 1
-floor_max_angle = 1.2217305
-script = ExtResource("3_aqk2v")
+[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("rayCast", "terrain", "terrainNode")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.067914)
+current = true
+script = ExtResource("3_tlwt5")
+rayCast = NodePath("RayCast3D")
 terrain = NodePath("../Terrain")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Player" unique_id=247154692]

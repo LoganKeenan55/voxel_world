@@ -5,6 +5,16 @@ using System.Collections.Generic;
 namespace LogaNick.Scripts;
 public partial class Terrain : Node
 {
+	
+	public enum VoxelType{
+		air = 0,
+		grass = 1,
+		dirt = 2,
+		crust = 3,
+		mantle = 4,
+		core = 5
+	};
+
 	private int worldSize;
 	private float voxelSize;
 	private int[,,] voxelArr;
@@ -19,7 +29,8 @@ public partial class Terrain : Node
 	private readonly Dictionary<Vector3I, CollisionShape3D> chunkCollisions = new();
 
 	//buffer used to build each chunk, cleared each time
-	private readonly List<Vector3> vertices = new List<Vector3>();
+	private List<Vector3> vertices = new List<Vector3>();
+	private List<int> vertexMats = new List<int>();
 	
 	[Export]
 	private MeshInstance3D terrianMesh;
@@ -311,6 +322,7 @@ public partial class Terrain : Node
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
+
 	}
 
 	//build entire mesh bases off voxels
@@ -344,12 +356,15 @@ public partial class Terrain : Node
 			Vector3 posB = new Vector3(x + p1.X, y + p1.Y, z + p1.Z) * voxelSize;
 
 			//interp between 2 points
-			float valA = GetVoxel(x + p0.X, y + p0.Y, z + p0.Z);
-			float valB = GetVoxel(x + p1.X, y + p1.Y, z + p1.Z);
-
+			float valA = GetVoxel(x + p0.X, y + p0.Y, z + p0.Z) > 0 ? 1f : 0f;
+			float valB = GetVoxel(x + p1.X, y + p1.Y, z + p1.Z) > 0 ? 1f : 0f;
 			Vector3 position = CalculateInterpolation(posA, posB, valA, valB);
 
 			vertices.Add(position);
+
+			int idA = GetVoxel(x + p0.X, y + p0.Y, z + p0.Z);
+			int idB = GetVoxel(x + p1.X, y + p1.Y, z + p1.Z);
+			vertexMats.Add(idA > 0 ? idA : idB); //every surface vertex has one solid and one air corner
 		}
 	}
 
@@ -375,8 +390,8 @@ public partial class Terrain : Node
 		return voxelArr;
 	}
 
-	public void SetVoxel(int x, int y, int z, float type){
-		voxelArr[x,y,z] = type > 0.6? 1 : 0;
+	public void SetVoxel(int x, int y, int z, int type){
+		voxelArr[x,y,z] = type;
 	}
 
 	public int GetVoxel(int x, int y, int z){
@@ -400,6 +415,7 @@ public partial class Terrain : Node
 
 	private void BuildChunk(Vector3I c){
 		vertices.Clear();
+		vertexMats.Clear();
 		int cells = worldSize - 1;
 
 		//build range of cells chunk covers from x0 -> x1
@@ -426,6 +442,7 @@ public partial class Terrain : Node
 
 		var verts = new Vector3[count];
 		var normals = new Vector3[count];
+		var colors = new Color[count];
 
 		for (int i = 0; i < count; i += 3){
 			Vector3 v0 = vertices[i];
@@ -434,12 +451,17 @@ public partial class Terrain : Node
 			Vector3 n = (v0 - v2).Cross(v0 - v1).Normalized();
 			verts[i] = v0;     verts[i + 1] = v1;     verts[i + 2] = v2;
 			normals[i] = n;    normals[i + 1] = n;    normals[i + 2] = n;
+
+			//one material per triangle, so nothing blends between IDs
+			Color color = new Color(vertexMats[i] / 255f, 0, 0, 1);
+			colors[i] = color;   colors[i + 1] = color;   colors[i + 2] = color;
 		}
 
 		var arrays = new Godot.Collections.Array();
 		arrays.Resize((int)Mesh.ArrayType.Max);
 		arrays[(int)Mesh.ArrayType.Vertex] = verts;
 		arrays[(int)Mesh.ArrayType.Normal] = normals;
+		arrays[(int)Mesh.ArrayType.Color] = colors;
 
 		var mesh = new ArrayMesh();
 		mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays);
@@ -507,20 +529,20 @@ public partial class Terrain : Node
 		foreach (var c in dirty) BuildChunk(c);
 	}
 
-	public void SetVoxelInRadius(int x, int y, int z, int r, float val){
-		float r2 = r*r;
+	public void SetVoxelInRadius(int x, int y, int z, int r, int val) {
+		float r2 = r * r;
 		int m = worldSize - 1;
 
 		int minX = Math.Max(x - r, 0), maxX = Math.Min(x + r, m);
 		int minY = Math.Max(y - r, 0), maxY = Math.Min(y + r, m);
 		int minZ = Math.Max(z - r, 0), maxZ = Math.Min(z + r, m);
 
-		for (int x0 = minX; x0 <= maxX; x0++){
-				for (int y0 = minY; y0 <= maxY; y0++){
-					for (int z0 = minZ; z0 <= maxZ; z0++){
+		for (int x0 = minX; x0 <= maxX; x0++) {
+				for (int y0 = minY; y0 <= maxY; y0++) {
+					for (int z0 = minZ; z0 <= maxZ; z0++) {
 						int dx = x0 - x, dy = y0 - y, dz = z0 - z;
-						if (dx*dx + dy*dy + dz*dz <= r2){
-							SetVoxel(x0, y0, z0, val);
+						if (dx*dx + dy*dy + dz*dz <= r2) {
+							SetVoxel(x0, y0, z0, val); 
 						}
 					}
 				}
