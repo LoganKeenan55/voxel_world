@@ -39,6 +39,13 @@ public partial class World : Node3D {
 
     private Vector3 center;
 
+    private static readonly (float minFrac, Terrain.VoxelType type)[] LAYERS = {
+        (0.95f, Terrain.VoxelType.grass),
+        (0.85f, Terrain.VoxelType.dirt),
+        (0.55f, Terrain.VoxelType.crust),
+        (0.20f, Terrain.VoxelType.mantle),
+    };
+
     public override void _ValidateProperty(Dictionary property) {
         // Match the exact C# property name
         if (property["name"].AsString().StartsWith("noise")) {
@@ -70,16 +77,10 @@ public partial class World : Node3D {
         center = GetGlobalPosition() + new Vector3(worldSize / 2, worldSize / 2, worldSize / 2);
 		terrain.GenerateMesh();
 	}
-    private static readonly (float minFrac, Terrain.VoxelType type)[] LAYERS = {
-        (0.95f, Terrain.VoxelType.grass),
-        (0.85f, Terrain.VoxelType.dirt),
-        (0.55f, Terrain.VoxelType.crust),
-        (0.20f, Terrain.VoxelType.mantle),
-    };
 	
-    public void generateSphereWorld(){
+    public void GenerateSphereWorld(){
         int resolution = (int)(worldSize / voxelSize) + 1;
-        terrain.setWorldSize(resolution, voxelSize);
+        terrain.SetWorldSize(resolution, voxelSize);
 
         float center = (resolution - 1) / 2f; //middle voxel index
         float radius = center;
@@ -100,7 +101,7 @@ public partial class World : Node3D {
                             }
                         }
                     }
-                    terrain.setVoxel(x, y, z, type);
+                    terrain.SetVoxel(x, y, z, type);
                 }
             }
         }
@@ -114,15 +115,19 @@ public partial class World : Node3D {
 				for(int z = 0; z < resolution; z++){
 					//get value from gd.fastNoise map value from 0->1
 					int value = (int)(noise.GetNoise3D(x * voxelSize,y * voxelSize,z * voxelSize) + 1) / 2;
-					terrain.setVoxel(x,y,z, value);
+					terrain.SetVoxel(x,y,z, value);
 				}
 			}
 		}
     }
 
-    public void SetNoiseParams() {
+    private void SetNoiseParams() {
         noise.SetSeed(noiseSeed);
         noise.SetFrequency(noiseFrequency);
         noise.SetNoiseType(FastNoiseLite.NoiseTypeEnum.Value);
+    }
+
+    public Vector3 GetPlanetCenter() {
+        return center;
     }
 }
