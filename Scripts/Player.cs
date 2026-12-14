@@ -7,24 +7,23 @@ public partial class Player : CharacterBody3D
 {
 	[Export] private float GravityAcceleration = 9.8f; // Should not be less than MoveSpeed^2 / PlanetRadius
 	[Export] private float Sensitivity = 0.2f;
-	[Export] private float JumpVelocity = 4.5f;
+	[Export] private float JumpVelocity = 7.5f;
 	[Export] private float MoveSpeed = 10f; // Should not be greater than sqrt(GravityAcceleration * PlanetRadius)
 	[Export] private Terrain terrain;
 
 	/*OnReady*/ private Camera3D camera;
+	/*OnReady*/ private Tool tool;
 	/*OnReady*/ private Timer coyoteTimer;
 	/*OnReady*/ private RayCast3D rayCast;
 	/*OnReady*/ private MeshInstance3D terrainNode;
 	/*OnReady*/ private World world;
 
-	private float voxelSize = .5f;
-	private int brushRadius = 4; // (voxels)
 	private bool wasOnFloor;
 
     public override void _Ready() {
 
 		camera = GetNode<Camera3D>("Camera");
-		rayCast = GetNode<RayCast3D>("Camera/RayCast3D");
+		tool = camera.GetNode<Tool>("Drill");
 		coyoteTimer = GetNode<Timer>("CoyoteTimer");
 		world = GetParent<World>();
 
@@ -42,8 +41,8 @@ public partial class Player : CharacterBody3D
 		HandleGroundedState();
 		HandleGravity((float) delta);
 		HandleMovement((float) delta);
+		HandleToolUse();
 		HandleOtherInput();
-		UpdateTerrain();
 
 	}
 
@@ -62,7 +61,7 @@ public partial class Player : CharacterBody3D
 	}
 
 	private void HandleGravity(float delta) {
-		if (!IsGrounded()) {
+		if (!IsOnFloor()) {
 			SetVelocity(GetVelocity() + GetDownDirection() * GravityAcceleration * delta);
 		}
 	}
@@ -104,30 +103,37 @@ public partial class Player : CharacterBody3D
 			GetTree().Quit(); 
 		}
 
+		if (Input.IsActionJustPressed("1")) {
+			tool.SetVisible(false);
+			tool = camera.GetNode<Tool>("Drill");
+			tool.SetVisible(true);
+		}
+		if (Input.IsActionJustPressed("2")) {
+			tool.SetVisible(false);
+			tool = camera.GetNode<Weapon>("Pistol");
+			tool.SetVisible(true);
+		}
+		if (Input.IsActionJustPressed("3")) {
+			tool.SetVisible(false);
+			tool = camera.GetNode<Weapon>("Shotgun");
+			tool.SetVisible(true);
+		}
+		if (Input.IsActionJustPressed("4")) {
+			tool.SetVisible(false);
+			tool = camera.GetNode<Tool>("SuperDrill");
+			tool.SetVisible(true);
+		}
+		if (Input.IsActionJustPressed("0")) {
+			tool.SetVisible(false);
+			tool = camera.GetNode<Tool>("DevTool");
+			tool.SetVisible(true);
+		}
 	}
-
-	private void UpdateTerrain() {
-		bool dig = Input.IsActionPressed("leftClick");
-		bool build = Input.IsActionPressed("rightClick");
-		if (!dig && !build) return;
-		rayCast.ForceRaycastUpdate();
-		if (!rayCast.IsColliding()) return;
-
-		Vector3 hitPos = rayCast.GetCollisionPoint();
-		Vector3 normal = rayCast.GetCollisionNormal();
-
-		hitPos = terrainNode.ToLocal(hitPos);
-		normal = terrainNode.GetGlobalTransform().Basis.Inverse() * normal;
-
-		Vector3 p = dig
-			? hitPos - normal * (voxelSize * 0.5f)
-			: hitPos + normal * (voxelSize * 0.5f);
-
-		int x = Mathf.RoundToInt(p.X / voxelSize);
-		int y = Mathf.RoundToInt(p.Y / voxelSize);
-		int z = Mathf.RoundToInt(p.Z / voxelSize);
-
-		terrain.SetVoxelInRadius(x, y, z, brushRadius, dig ? 0 : 1);
+	
+	private void HandleToolUse() {
+		if(Input.IsActionPressed("leftClick")) {
+			tool.Dig(terrain);
+		}
 	}
 
 	private void HandleMouseMovement(InputEventMouseMotion mouseMotion) {

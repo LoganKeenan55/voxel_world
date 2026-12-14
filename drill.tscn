@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://cgk72usk4lqmr"]
+
+[ext_resource type="Script" uid="uid://c563e2m3unjil" path="res://Scripts/Tool.cs" id="1_0n8n4"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0n8n4"]
+albedo_color = Color(0.7029726, 0.69997764, 0, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ji818"]
+material = SubResource("StandardMaterial3D_0n8n4")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xj5j7"]
+albedo_color = Color(0.4506483, 0.4506483, 0.45064825, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ji818"]
+material = SubResource("StandardMaterial3D_xj5j7")
+
+[sub_resource type="Animation" id="Animation_0n8n4"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("MeshInstance3D2:quaternion")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Quaternion(0.3826834, 0, 0, 0.92387956)]
+}
+
+[sub_resource type="Animation" id="Animation_xj5j7"]
+resource_name = "Use"
+length = 0.9833
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("MeshInstance3D2:quaternion")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3278, 0.6555, 0.9833),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Quaternion(0.3826834, 0, 0, 0.92387956), Quaternion(-0.1932749, 0.3302899, 0.79739034, -0.46660694), Quaternion(0.19074371, 0.33175808, 0.8009349, 0.4604961), Quaternion(0.3826834, 0, 0, 0.92387956)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_6i236"]
+_data = {
+&"RESET": SubResource("Animation_0n8n4"),
+&"Use": SubResource("Animation_xj5j7")
+}
+
+[node name="Drill" type="Node3D" unique_id=1831696899]
+script = ExtResource("1_0n8n4")
+brushRadius = 5
+cooldownInterval = 1.0
+range = 5.0
+strength = 4
+metadata/_custom_type_script = "uid://c563e2m3unjil"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=643487973]
+transform = Transform3D(0.75, 0, 0, 0, -3.278354e-08, -0.75, 0, 0.75, -3.278354e-08, 0.0011915565, -0.0016292334, 0.11161131)
+mesh = SubResource("CylinderMesh_ji818")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="." unique_id=1519732789]
+transform = Transform3D(0.5999995, 0, 0, 0, 0.42426395, -0.424264, 0, 0.42426386, 0.42426407, 0, 0, -0.6347178)
+rotation_edit_mode = 1
+mesh = SubResource("BoxMesh_ji818")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=446487695]
+libraries/ = SubResource("AnimationLibrary_6i236")

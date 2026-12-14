@@ -1,0 +1,103 @@
+[gd_scene format=3 uid="uid://brytcueve2oqp"]
+
+[ext_resource type="Script" uid="uid://otybcf1580bp" path="res://Scripts/Weapon.cs" id="1_08c3m"]
+
+[sub_resource type="Animation" id="Animation_bttkv"]
+resource_name = "Use"
+length = 0.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Model:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.12154426, 0.22324467), Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Model:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.2),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.5595129, 0, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_08c3m"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Model:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Model:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_6e3nq"]
+_data = {
+&"Fire": SubResource("Animation_bttkv"),
+&"RESET": SubResource("Animation_08c3m")
+}
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0n8n4"]
+albedo_color = Color(0.38170326, 0.38170323, 0.38170323, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ji818"]
+material = SubResource("StandardMaterial3D_0n8n4")
+size = Vector3(0.103027344, 0.082336426, 0.3221588)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xj5j7"]
+albedo_color = Color(0.46084785, 0.2899212, 0.07624661, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_08c3m"]
+material = SubResource("StandardMaterial3D_xj5j7")
+size = Vector3(0.06253052, 0.265213, 0.08334732)
+
+[node name="Pistol" type="Node3D" unique_id=1005873560]
+transform = Transform3D(1, 0, 0, 0, 0.99999976, 0, 0, 0, 0.99999976, 0, 0, 0)
+script = ExtResource("1_08c3m")
+roundsPerShot = 1
+brushRadius = 1
+cooldownInterval = 0.2
+range = 30.0
+strength = 3
+metadata/_custom_type_script = "uid://otybcf1580bp"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=996377410]
+libraries/ = SubResource("AnimationLibrary_6e3nq")
+
+[node name="Model" type="Node3D" parent="." unique_id=1292337912]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Model" unique_id=730290673]
+transform = Transform3D(1, 0, 0, 0, 0.9999998, 0, 0, 0, 0.9999998, 0, 0.044499934, -0.058156118)
+mesh = SubResource("BoxMesh_ji818")
+skeleton = NodePath("../..")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Model" unique_id=641482825]
+transform = Transform3D(1, 0, 0, 0, 0.9999997, 0, 0, 0, 0.9999997, 0.0006223917, -0.05654799, 0.03555519)
+mesh = SubResource("BoxMesh_08c3m")
+skeleton = NodePath("../..")

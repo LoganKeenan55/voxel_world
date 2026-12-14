@@ -78,24 +78,24 @@ public partial class World : Node3D {
 		terrain.GenerateMesh();
 	}
 	
-    public void GenerateSphereWorld(){
+    public void GenerateSphereWorld() {
         int resolution = (int)(worldSize / voxelSize) + 1;
         terrain.SetWorldSize(resolution, voxelSize);
 
         float center = (resolution - 1) / 2f; //middle voxel index
         float radius = center;
 
-        for (int x = 0; x < resolution; x++){
-            for (int y = 0; y < resolution; y++){
-                for (int z = 0; z < resolution; z++){
+        for (int x = 0; x < resolution; x++) {
+            for (int y = 0; y < resolution; y++) {
+                for (int z = 0; z < resolution; z++) {
                     float dx = x - center, dy = y - center, dz = z - center;
                     float frac = Mathf.Sqrt(dx*dx + dy*dy + dz*dz) / radius;
 
                     int type = 0; //air outside the sphere
-                    if (frac <= 1f){
+                    if (frac <= 1f) {
                         type = (int)Terrain.VoxelType.core;
-                        foreach (var layer in LAYERS){
-                            if (frac >= layer.minFrac){
+                        foreach (var layer in LAYERS) {
+                            if (frac >= layer.minFrac) {
                                 type = (int)layer.type;
                                 break;
                             }
@@ -110,12 +110,12 @@ public partial class World : Node3D {
     public void GenerateNoiseWorld () {
         int resolution = (int)(worldSize / voxelSize) + 1;
 		terrain.SetWorldSize(resolution, voxelSize);
-		for(int x = 0; x < resolution; x++){
-			for(int y = 0; y < resolution; y++){
-				for(int z = 0; z < resolution; z++){
+		for (int x = 0; x < resolution; x++) {
+			for (int y = 0; y < resolution; y++) {
+				for (int z = 0; z < resolution; z++) {
 					//get value from gd.fastNoise map value from 0->1
-					int value = (int)(noise.GetNoise3D(x * voxelSize,y * voxelSize,z * voxelSize) + 1) / 2;
-					terrain.SetVoxel(x,y,z, value);
+					int value = (int)(noise.GetNoise3D(x * voxelSize, y * voxelSize, z * voxelSize) + 1) / 2;
+					terrain.SetVoxel(x, y, z, value);
 				}
 			}
 		}

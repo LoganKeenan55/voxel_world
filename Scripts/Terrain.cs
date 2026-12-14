@@ -410,6 +410,19 @@ public partial class Terrain : Node
 		chunks.Clear();
 	}
 
+	public void DeleteTerrain(Vector3 hitPos, Vector3 normal, int brushRadius, int maxHardness) {
+		hitPos = terrainMesh.ToLocal(hitPos);
+		normal = terrainMesh.GetGlobalTransform().Basis.Inverse() * normal;
+
+		Vector3 p = hitPos - normal * (voxelSize * 0.5f);
+
+		int x = Mathf.RoundToInt(p.X / voxelSize);
+		int y = Mathf.RoundToInt(p.Y / voxelSize);
+		int z = Mathf.RoundToInt(p.Z / voxelSize);
+
+		SetVoxelInRadius(x, y, z, brushRadius, 0, maxHardness);
+	}
+
 	private void BuildChunk(Vector3I c) {
 		vertices.Clear();
 		vertexMats.Clear();
@@ -526,7 +539,7 @@ public partial class Terrain : Node
 		foreach (var c in dirty) BuildChunk(c);
 	}
 
-	public void SetVoxelInRadius(int x, int y, int z, int r, int val) {
+	public void SetVoxelInRadius(int x, int y, int z, int r, int val, int maxHardness) {
 		float r2 = r * r;
 		int m = worldSize - 1;
 
@@ -539,7 +552,8 @@ public partial class Terrain : Node
 				for (int z0 = minZ; z0 <= maxZ; z0++) {
 					int dx = x0 - x, dy = y0 - y, dz = z0 - z;
 					if (dx*dx + dy*dy + dz*dz <= r2) {
-						SetVoxel(x0, y0, z0, val); 
+						if(val == 0 && GetVoxel(x0,y0,z0) <= maxHardness)
+							SetVoxel(x0, y0, z0, val); 
 					}
 				}
 			}

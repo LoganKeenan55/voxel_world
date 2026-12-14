@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://bg2vfdqomo3vg"]
+
+[ext_resource type="Script" uid="uid://c563e2m3unjil" path="res://Scripts/Tool.cs" id="1_itr5h"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_r2xrx"]
+top_radius = 0.12646484
+bottom_radius = 0.12646484
+height = 1.0632324
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ktdr5"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_r2xrx"]
+material = SubResource("StandardMaterial3D_ktdr5")
+
+[sub_resource type="Animation" id="Animation_clwvy"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("MeshInstance3D2:mesh:material:albedo_color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_2kyao"]
+resource_name = "Use"
+length = 0.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("MeshInstance3D2:mesh:material:albedo_color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.099999994, 0.19999999, 0.3, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(0, 1, 1, 1), Color(1, 0, 1, 1), Color(1, 1, 0, 1), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_j8c0c"]
+_data = {
+&"RESET": SubResource("Animation_clwvy"),
+&"Use": SubResource("Animation_2kyao")
+}
+
+[node name="DevTool" type="Node3D" unique_id=830688374]
+script = ExtResource("1_itr5h")
+brushRadius = 4
+range = 30.0
+strength = 999
+metadata/_custom_type_script = "uid://c563e2m3unjil"
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1307316716]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 8.916227e-09, -0.002857685)
+mesh = SubResource("CylinderMesh_r2xrx")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="." unique_id=353944759]
+transform = Transform3D(0.41, 0, 0, 0, 0.41, 0, 0, 0, 0.41, 0, 8.916227e-09, -0.6700332)
+mesh = SubResource("SphereMesh_r2xrx")
+skeleton = NodePath("../MeshInstance3D")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=700994633]
+libraries/ = SubResource("AnimationLibrary_j8c0c")
