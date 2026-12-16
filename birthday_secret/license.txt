@@ -1,0 +1,11 @@
+Model Information:
+* title:	Red Heavy (TF2)
+* source:	https://sketchfab.com/3d-models/red-heavy-tf2-4b8e483701194c21a4ab162bcf1ac5d9
+* author:	VV (https://sketchfab.com/VV2006)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Red Heavy (TF2)" (https://sketchfab.com/3d-models/red-heavy-tf2-4b8e483701194c21a4ab162bcf1ac5d9) by VV (https://sketchfab.com/VV2006) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)

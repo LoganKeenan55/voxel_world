@@ -123,6 +123,11 @@ public partial class Player : CharacterBody3D
 			tool = camera.GetNode<Tool>("SuperDrill");
 			tool.SetVisible(true);
 		}
+		if (Input.IsActionJustPressed("5")) {
+			tool.SetVisible(false);
+			tool = camera.GetNode<Weapon>("BirthdayCannon");
+			tool.SetVisible(true);
+		}
 		if (Input.IsActionJustPressed("0")) {
 			tool.SetVisible(false);
 			tool = camera.GetNode<Tool>("DevTool");

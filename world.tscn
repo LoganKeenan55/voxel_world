@@ -8,7 +8,9 @@
 [ext_resource type="PackedScene" uid="uid://brytcueve2oqp" path="res://pistol.tscn" id="6_dwbse"]
 [ext_resource type="PackedScene" uid="uid://bl6iucc4u7di8" path="res://shotgun.tscn" id="7_pkg7o"]
 [ext_resource type="PackedScene" uid="uid://bg2vfdqomo3vg" path="res://dev_tool.tscn" id="8_gbfbk"]
+[ext_resource type="PackedScene" uid="uid://b5wo4o25h5gv0" path="res://birthday_cannon.tscn" id="9_ic0uy"]
 [ext_resource type="PackedScene" uid="uid://dryhw66fvg3jn" path="res://super_drill.tscn" id="9_ioo17"]
+[ext_resource type="PackedScene" uid="uid://utoymoea4qnh" path="res://secret.tscn" id="10_wse8f"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_036b0"]
 render_priority = 0
@@ -47,7 +49,6 @@ script = ExtResource("2_tlwt5")
 material_override = SubResource("ShaderMaterial_036b0")
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1236252945 node_paths=PackedStringArray("terrain")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.067914)
 script = ExtResource("3_tlwt5")
 terrain = NodePath("../Terrain")
 
@@ -78,6 +79,10 @@ visible = false
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.4997344, -0.525931, -0.7513695)
 visible = false
 
+[node name="BirthdayCannon" parent="Player/Camera" unique_id=1053441866 instance=ExtResource("9_ic0uy")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.4878093, -0.5605368, -0.66681373)
+visible = false
+
 [node name="DevTool" parent="Player/Camera" unique_id=830688374 instance=ExtResource("8_gbfbk")]
 transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.62, 0.5483277, -0.3995648, -0.6418209)
 visible = false
@@ -93,3 +98,7 @@ transform = Transform3D(1, 0, 0, 0, 0.5152027, 0.85706836, 0, -0.85706836, 0.515
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1661477393]
 environment = SubResource("Environment_036b0")
+
+[node name="Node3D" parent="." unique_id=1235558399 instance=ExtResource("10_wse8f")]
+transform = Transform3D(-0.79859287, -0.5393604, -0.2670948, -0.1505825, -0.2506114, 0.9563047, -0.58272994, 0.80391794, 0.118918255, 34.364952, 46.37042, 109.303375)
+visible = false

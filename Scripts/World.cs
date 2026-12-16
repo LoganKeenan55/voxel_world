@@ -76,6 +76,7 @@ public partial class World : Node3D {
         }
         center = GetGlobalPosition() + new Vector3(worldSize / 2, worldSize / 2, worldSize / 2);
 		terrain.GenerateMesh();
+        GetNode<Node3D>("Node3D").SetVisible(true);
 	}
 	
     public void GenerateSphereWorld() {
