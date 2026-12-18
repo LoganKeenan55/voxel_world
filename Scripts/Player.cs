@@ -36,7 +36,6 @@ public partial class Player : CharacterBody3D
     }
 
 	public override void _PhysicsProcess(double delta) {
-		
 		HandleOrientation();
 		HandleGroundedState();
 		HandleGravity((float) delta);

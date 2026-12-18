@@ -17,7 +17,6 @@ public partial class World : Node3D {
 
     private WorldType _worldType = WorldType.noise;
 
-
 	/*OnReady*/ private Terrain terrain;
     [Export] private WorldType worldType {
         get => _worldType;
@@ -129,5 +128,9 @@ public partial class World : Node3D {
 
     public Vector3 GetPlanetCenter() {
         return center;
+    }
+
+    public int getWorldRadius(){
+        return worldSize / 2;
     }
 }

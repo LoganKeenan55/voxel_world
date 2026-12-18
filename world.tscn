@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" uid="uid://bl6iucc4u7di8" path="res://shotgun.tscn" id="7_pkg7o"]
 [ext_resource type="PackedScene" uid="uid://bg2vfdqomo3vg" path="res://dev_tool.tscn" id="8_gbfbk"]
 [ext_resource type="PackedScene" uid="uid://dryhw66fvg3jn" path="res://super_drill.tscn" id="9_ioo17"]
+[ext_resource type="Script" uid="uid://dm35pg0hayyd7" path="res://Sky.cs" id="10_ic0uy"]
+[ext_resource type="Shader" uid="uid://x2tu0qgaoq20" path="res://sky.gdshader" id="10_wse8f"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_036b0"]
 render_priority = 0
@@ -23,14 +25,25 @@ shader_parameter/coreColor = Color(0.7, 0.7, 0, 1)
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_tlwt5"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_tlwt5"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8dwof"]
+shader = ExtResource("10_wse8f")
+shader_parameter/cameraPosition = Vector3(0, 0, 0)
+shader_parameter/planetCenter = Vector3(64, 64, 64)
+shader_parameter/sunDirection = Vector3(0, 1, 0)
+shader_parameter/sunIntensity = 1.0
+shader_parameter/atmosphereHeight = 300.0
+shader_parameter/scaleHeight = 3.0
+shader_parameter/planetRadius = 64.0
 
 [sub_resource type="Sky" id="Sky_aqk2v"]
-sky_material = SubResource("ProceduralSkyMaterial_tlwt5")
+sky_material = SubResource("ShaderMaterial_8dwof")
 
 [sub_resource type="Environment" id="Environment_036b0"]
 background_mode = 2
 sky = SubResource("Sky_aqk2v")
+ssao_radius = 1.67
+ssao_intensity = 2.6
+ssao_detail = 2.55
 
 [node name="World" type="Node3D" unique_id=490141045]
 script = ExtResource("1_fj7yv")
@@ -88,8 +101,13 @@ visible = false
 wait_time = 0.3
 one_shot = true
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1763992870]
-transform = Transform3D(1, 0, 0, 0, 0.5152027, 0.85706836, 0, -0.85706836, 0.5152027, 0, 0, 0)
+[node name="Sky" type="Node" parent="." unique_id=1054085932]
+script = ExtResource("10_ic0uy")
+sunSpeed = 0.1
+scaleHeight = 5.0
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1661477393]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Sky" unique_id=1661477393]
 environment = SubResource("Environment_036b0")
+
+[node name="Sun" type="DirectionalLight3D" parent="Sky" unique_id=1763992870]
+transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
