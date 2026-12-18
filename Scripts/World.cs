@@ -92,12 +92,12 @@ public partial class World : Node3D {
                     float dx = x - center, dy = y - center, dz = z - center;
                     float frac = Mathf.Sqrt(dx*dx + dy*dy + dz*dz) / radius;
 
-                    int type = 0; //air outside the sphere
+                    byte type = 0; //air outside the sphere
                     if (frac <= 1f) {
                         type = (int)Terrain.VoxelType.core;
                         foreach (var layer in LAYERS) {
                             if (frac >= layer.minFrac) {
-                                type = (int)layer.type;
+                                type = (byte)layer.type;
                                 break;
                             }
                         }
@@ -115,7 +115,7 @@ public partial class World : Node3D {
 			for (int y = 0; y < resolution; y++) {
 				for (int z = 0; z < resolution; z++) {
 					//get value from gd.fastNoise map value from 0->1
-					int value = (int)(noise.GetNoise3D(x * voxelSize, y * voxelSize, z * voxelSize) + 1) / 2;
+					byte value = (byte)((noise.GetNoise3D(x * voxelSize, y * voxelSize, z * voxelSize) + 1) / 2);
 					terrain.SetVoxel(x, y, z, value);
 				}
 			}

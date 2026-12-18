@@ -49,7 +49,7 @@ ssao_detail = 2.55
 [node name="World" type="Node3D" unique_id=490141045]
 script = ExtResource("1_fj7yv")
 worldType = 1
-worldSize = 64
+worldSize = 256
 voxelSize = 0.5
 noiseSeed = 42
 noiseFrequency = 0.08

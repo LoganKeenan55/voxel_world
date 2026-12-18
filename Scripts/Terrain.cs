@@ -17,7 +17,7 @@ public partial class Terrain : Node
 
 	private int worldSize;
 	private float voxelSize;
-	private int[,,] voxelArr;
+	private byte[,,] voxelArr;
 	private const float ISO_LEVEL = 0.5f;
 	
 	private float chunkWorldSize = 8f; //how big chunks are in world units
@@ -398,11 +398,11 @@ public partial class Terrain : Node
 		return a + t * (b - a);
 	}
 
-	public int[,,] GetVoxelArr() {
+	public byte[,,] GetVoxelArr() {
 		return voxelArr;
 	}
 
-	public void SetVoxel(int x, int y, int z, int type) {
+	public void SetVoxel(int x, int y, int z, byte type) {
 		voxelArr[x,y,z] = type;
 	}
 
@@ -413,7 +413,7 @@ public partial class Terrain : Node
 	public void SetWorldSize(int ws, float vs) {
 		worldSize = ws;
 		voxelSize = vs;
-		voxelArr = new int[worldSize,worldSize,worldSize];
+		voxelArr = new byte[worldSize,worldSize,worldSize];
 
 		cellsPerChunk = Mathf.Max(1, Mathf.RoundToInt(chunkWorldSize / voxelSize));
 		int cells = worldSize - 1;
@@ -555,7 +555,7 @@ public partial class Terrain : Node
 		else foreach (var c in dirty) BuildChunk(c);
 	}
 
-	public void SetVoxelInRadius(int x, int y, int z, int r, int val, int maxHardness) {
+	public void SetVoxelInRadius(int x, int y, int z, int r, byte val, int maxHardness) {
 		float r2 = r * r;
 		int m = worldSize - 1;
 
