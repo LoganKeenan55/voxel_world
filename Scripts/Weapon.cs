@@ -12,12 +12,14 @@ public partial class Weapon : Tool {
 
 		PlayAnimation("Fire");
 
+		terrain.BeginBatch();
 		for (int i = 0; i < roundsPerShot; i++) {
 			float offsetAngle = (float) Random.Shared.NextDouble() * Mathf.DegToRad(degreeAccuracy);
 			Vector3 offsetVector = new Vector3(0, 0, -GetRange()).Rotated(Vector3.Left, offsetAngle);
 			offsetVector = offsetVector.Rotated(Vector3.Forward, (float)(Random.Shared.NextDouble() * Math.Tau));
 			Dig(offsetVector, terrain);
 		}
+		terrain.EndBatch();
 		
 	}
 }

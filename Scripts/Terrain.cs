@@ -317,6 +317,21 @@ public partial class Terrain : Node
 		{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1}
 	};
 
+	//batching used for calling UpdateMeshRegion multiple times in one collision tick
+	//collision shape for terrain is only updated once a collision tick
+	private bool batching;
+	private readonly HashSet<Vector3I> pendingDirty = new();
+
+	public void BeginBatch() {
+		batching = true;
+	}
+
+	public void EndBatch() {
+		batching = false;
+		foreach (var c in pendingDirty) BuildChunk(c);
+		pendingDirty.Clear();
+	}
+
 
 	public override void _Ready() {
 		terrainMesh = GetNode<MeshInstance3D>("MeshInstance3D");
@@ -536,7 +551,8 @@ public partial class Terrain : Node
 				for (int cz = cz0 / cellsPerChunk; cz <= cz1 / cellsPerChunk; cz++)
 					dirty.Add(new Vector3I(cx, cy, cz));
 
-		foreach (var c in dirty) BuildChunk(c);
+		if (batching) pendingDirty.UnionWith(dirty);
+		else foreach (var c in dirty) BuildChunk(c);
 	}
 
 	public void SetVoxelInRadius(int x, int y, int z, int r, int val, int maxHardness) {
