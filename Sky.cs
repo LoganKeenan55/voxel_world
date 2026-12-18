@@ -13,6 +13,7 @@ public partial class Sky : Node
 
 	//LUT settings
 	private float planetRadius;
+	private Vector3 planetCenter;
 	[Export] private float sunSpeed = .5f;
 	[Export] private float atmosphereHeight = 300.0f;
 	[Export] private float scaleHeight = 3.0f;
@@ -23,18 +24,9 @@ public partial class Sky : Node
 	private const int bakeSteps = 64;
 
 	public override void _Ready(){
-		planetRadius = GetParent<World>().getWorldRadius();
-
 		camera = GetParent().GetNode<CharacterBody3D>("Player").GetNode<Camera3D>("Camera");
 		worldEnvironment = GetNode<WorldEnvironment>("WorldEnvironment");
 		sun = GetNode<DirectionalLight3D>("Sun");
-
-		if (worldEnvironment.Environment.Sky?.SkyMaterial is ShaderMaterial skyMat){
-			skyMat.SetShaderParameter("sunLUT", bakeLut());
-			skyMat.SetShaderParameter("planetRadius",planetRadius);
-			skyMat.SetShaderParameter("atmosphereHeight",atmosphereHeight);
-			skyMat.SetShaderParameter("scaleHeight",scaleHeight);
-		}
 	}
 
 	public override void _Process(double delta){
@@ -108,4 +100,18 @@ public partial class Sky : Node
 
 		return ImageTexture.CreateFromImage(img);
 	}
+
+	public void setSkyParams(int pr, Vector3 c){
+		planetRadius = pr;
+		planetCenter = c;
+
+		if (worldEnvironment.Environment.Sky?.SkyMaterial is ShaderMaterial skyMat){
+			skyMat.SetShaderParameter("sunLUT", bakeLut());
+			skyMat.SetShaderParameter("planetRadius",planetRadius);
+			skyMat.SetShaderParameter("atmosphereHeight",atmosphereHeight);
+			skyMat.SetShaderParameter("scaleHeight",scaleHeight);
+			skyMat.SetShaderParameter("planetCenter",planetCenter);
+		}
+	}
+
 }

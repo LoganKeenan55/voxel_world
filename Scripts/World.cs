@@ -1,6 +1,7 @@
 using Godot;
 using Godot.Collections;
 using System;
+using System.Net.WebSockets;
 
 namespace LogaNick.Scripts;
 
@@ -74,6 +75,7 @@ public partial class World : Node3D {
 		    GenerateSphereWorld();
         }
         center = GetGlobalPosition() + new Vector3(worldSize / 2, worldSize / 2, worldSize / 2);
+        setSkyParams(worldSize / 2, center);
 		terrain.GenerateMesh();
 	}
 	
@@ -132,5 +134,10 @@ public partial class World : Node3D {
 
     public int getWorldRadius(){
         return worldSize / 2;
+    }
+
+    public void setSkyParams(int wr, Vector3 c){
+        Sky sky = GetNode<Sky>("Sky");
+        sky.setSkyParams(wr,c);
     }
 }
