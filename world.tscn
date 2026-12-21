@@ -83,11 +83,19 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.4997344, -0.525931, -
 transform = Transform3D(1, 0, 0, 0, 0.99999976, 0, 0, 0, 0.99999976, 0.38161576, -0.21622318, -0.46501398)
 visible = false
 degreeAccuracy = 5.0
+brushRadius = 0
+cooldownInterval = 0.0
+range = 0.0
+strength = 0
 
 [node name="Shotgun" parent="Player/Camera" unique_id=118490826 instance=ExtResource("7_pkg7o")]
 transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, 0.33081555, -0.1665783, -0.5595236)
 visible = false
 degreeAccuracy = 20.0
+brushRadius = 0
+cooldownInterval = 0.0
+range = 0.0
+strength = 0
 
 [node name="SuperDrill" parent="Player/Camera" unique_id=793908495 instance=ExtResource("9_ioo17")]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.4997344, -0.525931, -0.7513695)

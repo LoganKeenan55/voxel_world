@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace LogaNick.Scripts;
 public partial class Terrain : Node
@@ -31,6 +32,11 @@ public partial class Terrain : Node
 	//buffer used to build each chunk, cleared each time
 	private List<Vector3> vertices = new List<Vector3>();
 	private List<int> vertexMats = new List<int>();
+
+	//used for loading terrain over time on startup
+	public Player player;
+	private const double MESH_BUILD_BUDGET_MS = 4; //how much to spend building chunks
+	private readonly List<Vector3I> loadQueue = new();
 	
 	/*OnReady*/ private MeshInstance3D terrainMesh;
 
@@ -335,19 +341,52 @@ public partial class Terrain : Node
 
 	public override void _Ready() {
 		terrainMesh = GetNode<MeshInstance3D>("MeshInstance3D");
+		player = GetParent().GetNode<Player>("Player");
 	}
 
 	//build entire mesh bases off voxels
 	//call when first creating world
 	public void GenerateMesh() {
+		loadQueue.Clear();
 		for (int cx = 0; cx < chunkCount; cx++){
 			for (int cy = 0; cy < chunkCount; cy++){
 				for (int cz = 0; cz < chunkCount; cz++){
-					BuildChunk(new Vector3I(cx, cy, cz));
+					loadQueue.Add(new Vector3I(cx, cy, cz));
 				}
 			}
 		}
+		float size = cellsPerChunk * voxelSize;
+		Vector3 playerPos = terrainMesh.ToLocal(player.GlobalPosition);
+
+		float DistSq(Vector3I c) => (((Vector3)c + Vector3.One * 0.5f) * size).DistanceSquaredTo(playerPos);
+		loadQueue.Sort((a, b) => DistSq(b).CompareTo(DistSq(a)));
+
+		float nearSq = (size * 1.5f) * (size * 1.5f);
+
+		//generate the chunks under the player ASAP
+		while(loadQueue.Count > 0 && DistSq(loadQueue[^1]) <= nearSq){
+			BuildNext();
+		}
 	}
+
+	private void BuildNext() {
+		Vector3I c = loadQueue[^1];
+		loadQueue.RemoveAt(loadQueue.Count - 1);
+		//digging may have built it already
+		if (!chunks.ContainsKey(c)) BuildChunk(c);
+	}
+
+    public override void _Process(double delta){
+        var sw = Stopwatch.StartNew();
+		while(loadQueue.Count > 0 && sw.Elapsed.TotalMilliseconds < MESH_BUILD_BUDGET_MS){
+			BuildNext();
+		}
+
+		//hack: after it is done generating the world, turn off process.
+		//if we need process for something else in future this needs to change.
+		if (loadQueue.Count == 0) SetProcess(false);
+    }
+
 
 	public void MarchingCubes(int x, int y, int z) {
 		int idx = GetCubeIndex(x, y, z);

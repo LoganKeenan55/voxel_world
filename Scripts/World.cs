@@ -2,6 +2,8 @@ using Godot;
 using Godot.Collections;
 using System;
 using System.Net.WebSockets;
+using System.Diagnostics;
+using System.Threading.Tasks;
 
 namespace LogaNick.Scripts;
 
@@ -86,7 +88,8 @@ public partial class World : Node3D {
         float center = (resolution - 1) / 2f; //middle voxel index
         float radius = center;
 
-        for (int x = 0; x < resolution; x++) {
+        //multithreaded!
+        Parallel.For(0, resolution, x =>{
             for (int y = 0; y < resolution; y++) {
                 for (int z = 0; z < resolution; z++) {
                     float dx = x - center, dy = y - center, dz = z - center;
@@ -105,7 +108,7 @@ public partial class World : Node3D {
                     terrain.SetVoxel(x, y, z, type);
                 }
             }
-        }
+        });
     }
 
     public void GenerateNoiseWorld () {
