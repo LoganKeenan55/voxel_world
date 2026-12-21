@@ -45,8 +45,8 @@ public partial class Sky : Node
 
 		angle += movement;
 
-		sunDir.X = Mathf.Sin(angle);
-		sunDir.Y = MathF.Cos(angle);
+		sunDir.X = Mathf.Cos(angle);
+		sunDir.Y = MathF.Sin(angle);
 		sunDir.Z = 0.0f;
 		sunDir = sunDir.Normalized();
 		setSkyUniforms();

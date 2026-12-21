@@ -15,7 +15,7 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_036b0"]
 render_priority = 0
 shader = ExtResource("3_aqk2v")
-shader_parameter/grassColor = Color(9.866804e-07, 0.43925393, 0.15463385, 1)
+shader_parameter/grassColor = Color(0.10074978, 0.43610495, 0.13003081, 1)
 shader_parameter/dirtColor = Color(0.4, 0.25490198, 0.14117648, 1)
 shader_parameter/crustColor = Color(0.6, 0.6, 0.6, 1)
 shader_parameter/mantleColor = Color(0.2, 0.2, 0.2, 1)
@@ -53,6 +53,7 @@ worldSize = 256
 voxelSize = 0.5
 noiseSeed = 42
 noiseFrequency = 0.08
+surfaceHeight = 2.0
 
 [node name="Terrain" type="Node" parent="." unique_id=36906243]
 script = ExtResource("2_tlwt5")
@@ -61,7 +62,7 @@ script = ExtResource("2_tlwt5")
 material_override = SubResource("ShaderMaterial_036b0")
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=1236252945 node_paths=PackedStringArray("terrain")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.067914)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -132.55804, 0, 71.2955)
 script = ExtResource("3_tlwt5")
 terrain = NodePath("../Terrain")
 
@@ -82,20 +83,12 @@ transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.4997344, -0.525931, -
 [node name="Pistol" parent="Player/Camera" unique_id=1005873560 instance=ExtResource("6_dwbse")]
 transform = Transform3D(1, 0, 0, 0, 0.99999976, 0, 0, 0, 0.99999976, 0.38161576, -0.21622318, -0.46501398)
 visible = false
-degreeAccuracy = 5.0
-brushRadius = 0
-cooldownInterval = 0.0
-range = 0.0
-strength = 0
+cooldownInterval = 0.5
 
 [node name="Shotgun" parent="Player/Camera" unique_id=118490826 instance=ExtResource("7_pkg7o")]
 transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, 0.33081555, -0.1665783, -0.5595236)
 visible = false
 degreeAccuracy = 20.0
-brushRadius = 0
-cooldownInterval = 0.0
-range = 0.0
-strength = 0
 
 [node name="SuperDrill" parent="Player/Camera" unique_id=793908495 instance=ExtResource("9_ioo17")]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.4997344, -0.525931, -0.7513695)

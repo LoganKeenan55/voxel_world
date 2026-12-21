@@ -31,6 +31,7 @@ public partial class World : Node3D {
             NotifyPropertyListChanged();
         }
     }
+
 	[Export] private int worldSize;
 	[Export] private float voxelSize;
 	[Export] private float chunkWorldSize = 8f;
@@ -38,6 +39,12 @@ public partial class World : Node3D {
     [ExportGroup("Noise")]
 	[Export] private int noiseSeed;
 	[Export] private float noiseFrequency;
+
+    [ExportGroup("SurfaceNoise")]
+    [Export] private int surfaceNoiseSeed;
+	[Export] private float surfaceHeight = 4f;
+	[Export] private float surfaceNoiseFrequency = 0.1f;
+    
 
     private Vector3 center;
 
@@ -77,7 +84,11 @@ public partial class World : Node3D {
 		    GenerateSphereWorld();
         }
         center = GetGlobalPosition() + new Vector3(worldSize / 2, worldSize / 2, worldSize / 2);
-        setSkyParams(worldSize / 2, center);
+
+        //atmosphere starts looking weird if you are beneath the world,
+        //scale worldsize with the hills added on the planets surface
+        int worldSizeMinusSurface = worldSize / 2 - (int)(surfaceHeight / voxelSize);
+        setSkyParams(worldSizeMinusSurface, center);
 		terrain.GenerateMesh();
 	}
 	
@@ -85,16 +96,32 @@ public partial class World : Node3D {
         int resolution = (int)(worldSize / voxelSize) + 1;
         terrain.SetWorldSize(resolution, voxelSize);
 
+        float surfaceAmplitude = surfaceHeight / voxelSize;
         float center = (resolution - 1) / 2f; //middle voxel index
-        float radius = center;
+        float radius = center - surfaceAmplitude - 1f;
+
+
+        var surfaceNoise = new FastNoiseLite {
+            Seed = surfaceNoiseSeed,
+            Frequency = surfaceNoiseFrequency,
+            NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth
+        };
 
         //multithreaded!
         Parallel.For(0, resolution, x =>{
             for (int y = 0; y < resolution; y++) {
                 for (int z = 0; z < resolution; z++) {
                     float dx = x - center, dy = y - center, dz = z - center;
-                    float frac = Mathf.Sqrt(dx*dx + dy*dy + dz*dz) / radius;
 
+                    //surface terrain
+                    float dist = Mathf.Sqrt(dx*dx + dy*dy + dz*dz); //pythag thm
+                    float surface = radius;
+                    if(dist > radius * 0.8f){
+                        float scale = radius * voxelSize / dist;
+                        surface += surfaceNoise.GetNoise3D(dx * scale, dy * scale, dz * scale) * surfaceAmplitude;
+                    } 
+
+                    float frac = dist / surface;
                     byte type = 0; //air outside the sphere
                     if (frac <= 1f) {
                         type = (int)Terrain.VoxelType.core;
