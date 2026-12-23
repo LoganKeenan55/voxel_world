@@ -1,0 +1,54 @@
+[gd_scene format=3 uid="uid://cq27icd5g1g7w"]
+
+[ext_resource type="Script" uid="uid://cp63cse82eahn" path="res://Scripts/Player.cs" id="1_2hs0m"]
+[ext_resource type="PackedScene" uid="uid://cgk72usk4lqmr" path="res://drill.tscn" id="2_1jxqw"]
+[ext_resource type="PackedScene" uid="uid://brytcueve2oqp" path="res://pistol.tscn" id="3_dw050"]
+[ext_resource type="PackedScene" uid="uid://bl6iucc4u7di8" path="res://shotgun.tscn" id="4_b26j0"]
+[ext_resource type="PackedScene" uid="uid://dryhw66fvg3jn" path="res://super_drill.tscn" id="5_n7ghd"]
+[ext_resource type="PackedScene" uid="uid://bg2vfdqomo3vg" path="res://dev_tool.tscn" id="6_nvl01"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ji818"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_tlwt5"]
+
+[node name="Player" type="CharacterBody3D" unique_id=1134584710 node_paths=PackedStringArray("terrain")]
+script = ExtResource("1_2hs0m")
+terrain = NodePath("")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1676891795]
+shape = SubResource("CapsuleShape3D_ji818")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=458413830]
+mesh = SubResource("CapsuleMesh_tlwt5")
+skeleton = NodePath("../..")
+
+[node name="Camera" type="Camera3D" parent="." unique_id=1995482914]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62498236, -0.014798164)
+current = true
+
+[node name="Drill" parent="Camera" unique_id=1831696899 instance=ExtResource("2_1jxqw")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.4997344, -0.525931, -0.7513695)
+
+[node name="Pistol" parent="Camera" unique_id=1005873560 instance=ExtResource("3_dw050")]
+transform = Transform3D(1, 0, 0, 0, 0.99999976, 0, 0, 0, 0.99999976, 0.38161576, -0.21622318, -0.46501398)
+visible = false
+cooldownInterval = 0.5
+
+[node name="Shotgun" parent="Camera" unique_id=118490826 instance=ExtResource("4_b26j0")]
+transform = Transform3D(1, 0, 0, 0, 0.99999994, 0, 0, 0, 0.99999994, 0.33081555, -0.1665783, -0.5595236)
+visible = false
+degreeAccuracy = 20.0
+
+[node name="SuperDrill" parent="Camera" unique_id=793908495 instance=ExtResource("5_n7ghd")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.4997344, -0.525931, -0.7513695)
+visible = false
+
+[node name="DevTool" parent="Camera" unique_id=830688374 instance=ExtResource("6_nvl01")]
+transform = Transform3D(0.62, 0, 0, 0, 0.62, 0, 0, 0, 0.62, 0.5483277, -0.3995648, -0.6418209)
+visible = false
+
+[node name="RayCast3D" type="RayCast3D" parent="Camera" unique_id=996996817]
+
+[node name="CoyoteTimer" type="Timer" parent="." unique_id=1076586863]
+wait_time = 0.3
+one_shot = true

@@ -9,8 +9,11 @@
 [ext_resource type="PackedScene" uid="uid://bl6iucc4u7di8" path="res://shotgun.tscn" id="7_pkg7o"]
 [ext_resource type="PackedScene" uid="uid://bg2vfdqomo3vg" path="res://dev_tool.tscn" id="8_gbfbk"]
 [ext_resource type="PackedScene" uid="uid://dryhw66fvg3jn" path="res://super_drill.tscn" id="9_ioo17"]
-[ext_resource type="Script" uid="uid://dm35pg0hayyd7" path="res://Sky.cs" id="10_ic0uy"]
-[ext_resource type="Shader" uid="uid://x2tu0qgaoq20" path="res://sky.gdshader" id="10_wse8f"]
+[ext_resource type="Script" uid="uid://dm35pg0hayyd7" path="res://Scripts/Sky.cs" id="10_ic0uy"]
+[ext_resource type="PackedScene" uid="uid://deetlk1huv4h0" path="res://Models/drill.glb" id="10_k3n1d"]
+[ext_resource type="Shader" uid="uid://x2tu0qgaoq20" path="res://Shaders/sky.gdshader" id="10_wse8f"]
+[ext_resource type="Script" uid="uid://dwkyyomn5fbsa" path="res://Scripts/ViewmodelViewport.cs" id="11_70uel"]
+[ext_resource type="Script" uid="uid://ckumo8aya224g" path="res://Scripts/ViewmodelCamera.cs" id="12_hiqwa"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_036b0"]
 render_priority = 0
@@ -75,10 +78,13 @@ skeleton = NodePath("../..")
 
 [node name="Camera" type="Camera3D" parent="Player" unique_id=3948082]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.62498236, -0.014798164)
+cull_mask = 1048573
 current = true
+fov = 80.0
 
 [node name="Drill" parent="Player/Camera" unique_id=1831696899 instance=ExtResource("5_036b0")]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0.4997344, -0.525931, -0.7513695)
+visible = false
 
 [node name="Pistol" parent="Player/Camera" unique_id=1005873560 instance=ExtResource("6_dwbse")]
 transform = Transform3D(1, 0, 0, 0, 0.99999976, 0, 0, 0, 0.99999976, 0.38161576, -0.21622318, -0.46501398)
@@ -100,9 +106,42 @@ visible = false
 
 [node name="RayCast3D" type="RayCast3D" parent="Player/Camera" unique_id=739890753]
 
+[node name="drill" parent="Player/Camera" unique_id=702308999 instance=ExtResource("10_k3n1d")]
+transform = Transform3D(0.9999619, 0, 0.008726535, 0, 1, 0, -0.008726535, 0, 0.9999619, 1.49, -1.025, -3.375)
+
+[node name="Cube_002" parent="Player/Camera/drill/Left/Skeleton3D" parent_id_path=PackedInt32Array(702308999, 1373368510) index="0" unique_id=184004470]
+layers = 2
+
+[node name="Cube" parent="Player/Camera/drill" index="2" unique_id=1624149947]
+layers = 2
+
+[node name="Cone" parent="Player/Camera/drill" index="5" unique_id=538242257]
+layers = 2
+
 [node name="CoyoteTimer" type="Timer" parent="Player" unique_id=1296940980]
 wait_time = 0.3
 one_shot = true
+
+[node name="ViewmodelViewportContainer" type="SubViewportContainer" parent="Player" unique_id=1411217013]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ViewmodelViewport" type="SubViewport" parent="Player/ViewmodelViewportContainer" unique_id=1489830499]
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(1920, 1080)
+render_target_update_mode = 4
+script = ExtResource("11_70uel")
+
+[node name="ViewmodelCamera" type="Camera3D" parent="Player/ViewmodelViewportContainer/ViewmodelViewport" unique_id=1283874113]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -132.55832, 0.6246303, 71.281)
+cull_mask = 1048574
+current = true
+fov = 55.0
+script = ExtResource("12_hiqwa")
 
 [node name="Sky" type="Node" parent="." unique_id=1054085932]
 script = ExtResource("10_ic0uy")
@@ -114,3 +153,5 @@ environment = SubResource("Environment_036b0")
 
 [node name="Sun" type="DirectionalLight3D" parent="Sky" unique_id=1763992870]
 transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[editable path="Player/Camera/drill"]

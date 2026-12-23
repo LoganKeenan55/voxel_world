@@ -389,3 +389,8 @@ e={
 "script": null
 )]
 }
+
+[layer_names]
+
+3d_render/layer_1="Default"
+3d_render/layer_2="Viewmodel"
